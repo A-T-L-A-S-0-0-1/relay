@@ -55,15 +55,14 @@ module.exports = async (req, res) => {
 
     const system = buildSystem({ name: String(b.bizName || "").slice(0, 80), desc: String(b.bizDesc || "").slice(0, 300), mode: b.mode, lang: b.lang, lastUser,
       chunks: code ? await retrieve(docs, userText) : [], facts, agent: !!code });
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: code ? (process.env.MODEL || "claude-sonnet-5-5") : (process.env.DEMO_MODEL || "claude-haiku-5-5"), max_tokens: 1000, system, messages: msgs })
-    });
-    const d = await r.json();
-    if (!r.ok) throw new Error((d.error && d.error.message) || "api error");
-    const o = splitTags((d.content || []).filter(c => c.type === "text").map(c => c.text).join("\n"));
-
+   const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+  method: "POST",
+  headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "content-type": "application/json" },
+  body: JSON.stringify({ model: code ? (process.env.MODEL || "llama-3.3-70b-versatile") : (process.env.DEMO_MODEL || "llama-3.1-8b-instant"), max_tokens: 1000, messages: [{ role: "system", content: system }, ...msgs] })
+});
+const d = await r.json();
+if (!r.ok) throw new Error((d.error && d.error.message) || "api error");
+const o = splitTags((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "");
     if (code) {
       if (o.remember.length) {
         const all = await jget("facts:" + code, []), seen = new Set(all.map(f => f.t.toLowerCase()));
