@@ -6,6 +6,7 @@ const { buildSystem } = require("../../lib/mind");
 const { splitTags } = require("../../lib/kb");
 const { retrieve } = require("../../lib/ai");
 const { who } = require("../../lib/auth");
+
 const DEMO_PER_DAY = 5;
 
 module.exports = async (req, res) => {
@@ -19,27 +20,25 @@ module.exports = async (req, res) => {
     if (msgs.length > 40) return res.status(400).json({ error: "This chat is getting long. Please start a new chat." });
     const isNew = msgs.length === 1;
     const lastUser = msgs[msgs.length - 1].content;
-    const userText = msgs.filter(m => m.role === "user").slice(-2).map(m => m.content).join(" ");
+    const userText = msgs.filter(m => m.role === "user").slice(-2).map(m => m.content).join("  ");
     msgs = msgs.slice(-20);
     while (msgs.length && msgs[0].role !== "user") msgs.shift();
-
     const now = new Date().toISOString(), month = now.slice(0, 7), day = now.slice(0, 10);
     const a = await who(req, b.code);
     if (a.error) return res.status(403).json({ error: a.error, upgrade: true });
     const code = a.code;
     let note = "", docs = [], facts = [];
-
     if (code) {
       const limit = PLANS[a.rec.plan].conv, plan = PLANS[a.rec.plan];
       const mKey = "msg:" + code + ":" + month;
       const mn = await cmd("INCR", mKey);
       if (mn === 1) await cmd("EXPIRE", mKey, 3456000);
-      if (mn > limit * 30) return res.status(429).json({ error: "You’ve reached this month’s usage limit. Upgrade your plan to keep going.", upgrade: true });
+      if (mn > limit * 30) return res.status(429).json({ error: "You've reached this month's usage limit. Upgrade your plan to keep going.", upgrade: true });
       if (isNew) {
         const cKey = "conv:" + code + ":" + month;
         const n = await cmd("INCR", cKey);
         if (n === 1) await cmd("EXPIRE", cKey, 3456000);
-        if (n > limit) return res.status(429).json({ error: "You’ve used all " + limit + " conversations this month. Upgrade your plan to keep going.", upgrade: true });
+        if (n > limit) return res.status(429).json({ error: "You've used all " + limit + " conversations this month. Upgrade your plan to keep going.", upgrade: true });
         note = plan.name + " plan · " + (limit - n) + " conversations left this month";
       }
       docs = await jget("kb:" + code, []);
@@ -49,20 +48,27 @@ module.exports = async (req, res) => {
       const key = "demo:" + crypto.createHash("sha256").update(ip).digest("hex").slice(0, 16) + ":" + day;
       const n = await cmd("INCR", key);
       if (n === 1) await cmd("EXPIRE", key, 90000);
-      if (n > DEMO_PER_DAY) return res.status(429).json({ error: "You’ve used today’s free demo messages. Start a free trial or pick a plan to keep going.", upgrade: true });
+      if (n > DEMO_PER_DAY) return res.status(429).json({ error: "You've used today's free demo messages. Start a free trial or pick a plan to keep going.", upgrade: true });
       note = "Free demo · " + (DEMO_PER_DAY - n) + " messages left today";
     }
-
     const system = buildSystem({ name: String(b.bizName || "").slice(0, 80), desc: String(b.bizDesc || "").slice(0, 300), mode: b.mode, lang: b.lang, lastUser,
       chunks: code ? await retrieve(docs, userText) : [], facts, agent: !!code });
-   const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-  method: "POST",
-  headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "content-type": "application/json" },
-  body: JSON.stringify({ model: code ? (process.env.MODEL || "llama-3.3-70b-versatile") : (process.env.DEMO_MODEL || "llama-3.1-8b-instant"), max_tokens: 1000, messages: [{ role: "system", content: system }, ...msgs] })
-});
-const d = await r.json();
-if (!r.ok) throw new Error((d.error && d.error.message) || "api error");
-const o = splitTags((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "");
+
+    // === GROQ API CALL (replaces Anthropic) ===
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: code ? (process.env.MODEL || "llama-3.3-70b-versatile") : (process.env.DEMO_MODEL || "llama-3.1-8b-instant"),
+        max_tokens: 1000,
+        messages: [{ role: "system", content: system }, ...msgs]
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error((d.error && d.error.message) || "api error");
+    const o = splitTags((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "");
+    // === END GROQ ===
+
     if (code) {
       if (o.remember.length) {
         const all = await jget("facts:" + code, []), seen = new Set(all.map(f => f.t.toLowerCase()));
