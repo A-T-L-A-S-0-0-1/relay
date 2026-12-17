@@ -54,7 +54,6 @@ module.exports = async (req, res) => {
     const system = buildSystem({ name: String(b.bizName || "").slice(0, 80), desc: String(b.bizDesc || "").slice(0, 300), mode: b.mode, lang: b.lang, lastUser,
       chunks: code ? await retrieve(docs, userText) : [], facts, agent: !!code });
 
-    // === GROQ API CALL (replaces Anthropic) ===
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "content-type": "application/json" },
@@ -67,7 +66,6 @@ module.exports = async (req, res) => {
     const d = await r.json();
     if (!r.ok) throw new Error((d.error && d.error.message) || "api error");
     const o = splitTags((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "");
-    // === END GROQ ===
 
     if (code) {
       if (o.remember.length) {
