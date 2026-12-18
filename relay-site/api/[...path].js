@@ -16,8 +16,10 @@ const routes = {
   knowledge: require("../server/routes/knowledge"),
   login: require("../server/routes/login"),
   memory: require("../server/routes/memory"),
+  oauth: require("../server/routes/oauth"),
   plans: require("../server/routes/plans"),
   stats: require("../server/routes/stats"),
+  work: require("../server/routes/work"),
   trial: require("../server/routes/trial")
 };
 module.exports = (req, res) => {

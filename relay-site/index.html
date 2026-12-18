@@ -911,14 +911,15 @@ h1 em,h2 em{font-family:inherit!important;font-style:normal!important;font-weigh
 <div class="cta-band rv" style="transition-delay: 350ms;"><h2>Teach it once. <em>Let it answer all day.</em></h2><p class="sub">Try any plan free for 14 days. You aren’t charged until day 14, and you can cancel before then.</p><div class="mail-cta"><input aria-label="Business email" autocomplete="email" id="ctaEmail" placeholder="Enter your business email" type="email"/><button class="buy" id="ctaGo">Start free trial</button></div><div class="trust"><span>Free for 14 days</span><span>Card required, no charge until day 14</span><span>Cancel any time</span></div></div>
 </section>
 <section class="page" data-page="chat"><div class="phead" data-eyebrow="ASSISTANT"><h2>Your <em>assistant</em></h2><p class="sub">Ask anything about running your business. Pick a mode below.</p></div><section class="panel" id="panel"><h3 class="ph3">Your business</h3>
-<div class="signin"><label>Sign in with your email<input autocomplete="email" id="siEmail" placeholder="you@business.com" type="email"/></label><div class="krow"><button class="buy" id="siGo" type="button">Email me a sign-in link</button><button class="ghost" id="siOut" style="display:none" type="button">Sign out</button></div></div>
 <div><label for="bizName">Business name</label><input id="bizName" placeholder="e.g. Sunrise Yoga Studio"/></div>
 <div><label for="bizDesc">What you do</label><textarea id="bizDesc" placeholder="e.g. a neighbourhood yoga studio with drop-in and monthly memberships" rows="2"></textarea></div>
-<div><label for="code">Access code (shown after you subscribe)</label><input autocapitalize="characters" autocomplete="off" id="code" placeholder="RLY-XXXXXX-XXXXXX"/></div>
 <div><label for="lang">Reply language</label><select id="lang"><option value="">Match what I write</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="zh">中文</option></select></div>
 <div><label for="crm">CRM webhook URL (optional: HubSpot, Zapier, Make…)</label><input autocomplete="off" id="crm" placeholder="https://hooks.example.com/…" type="url"/></div>
+<div id="acctHolder" style="display:none"><div class="signin"><label>Sign in with your email<input autocomplete="email" id="siEmail" placeholder="you@business.com" type="email"/></label><div class="krow"><button class="buy" id="siGo" type="button">Email me a sign-in link</button><button class="ghost" id="siOut" style="display:none" type="button">Sign out</button></div></div>
+<div><label for="code">Access code (shown after you subscribe)</label><input autocapitalize="characters" autocomplete="off" id="code" placeholder="RLY-XXXXXX-XXXXXX"/></div>
 <div id="billBox" style="margin-top:6px"></div>
-<details class="danger" id="delBox" style="display:none"><summary>Delete my account</summary><p>This permanently deletes your documents, memories, conversations, agent settings and saved card, ends your plan straight away and stops all future charges. It can’t be undone.</p><input autocomplete="off" id="delConfirm" placeholder="Type DELETE to confirm"/><button class="ghost danger-btn" id="delGo">Delete everything</button></details></section>
+<details class="danger" id="delBox" style="display:none"><summary>Delete my account</summary><p>This permanently deletes your documents, memories, conversations, agent settings and saved card, ends your plan straight away and stops all future charges. It can’t be undone.</p><input autocomplete="off" id="delConfirm" placeholder="Type DELETE to confirm"/><button class="ghost danger-btn" id="delGo">Delete everything</button></details>
+</div></section>
 <section class="panel" id="trial">
 <div><label for="trialEmail">Work email</label><input autocomplete="email" id="trialEmail" placeholder="you@business.com" type="email"/></div>
 <button class="buy" id="trialGo">Get my access code</button>
@@ -1100,7 +1101,7 @@ async function send(text){
 input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,130)+"px";sendBtn.disabled=busy||!input.value.trim()});
 input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 sendBtn.onclick=()=>send();
-$("profileBtn").onclick=()=>{go("chat");$("panel").classList.toggle("open");loadBilling()};
+$("profileBtn").onclick=()=>{location.href="profile.html"};
 
 $("brand").textContent=CONFIG.brand;
 $("foot").innerHTML="© 2026 "+CONFIG.brand+". Payments are processed securely by Flutterwave."+(CONFIG.supportEmail?' <a href="mailto:'+CONFIG.supportEmail+'">'+CONFIG.supportEmail+"</a>":"");
@@ -1391,8 +1392,8 @@ dz.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;cons
 document.querySelectorAll(".ibtabs span").forEach(b=>b.onclick=()=>{document.querySelectorAll(".ibtabs span").forEach(x=>x.classList.toggle("on",x===b));$("inbox").dataset.f=b.dataset.f});
 $("siGo").onclick=async()=>{const e=$("siEmail").value.trim();if(!e){toast("Enter your email first.");return}try{await api("/api/login",{method:"POST",headers:H(),body:JSON.stringify({email:e})});toast("If that email has an account, a sign-in link is on its way.")}catch(x){toast((x&&x.error)||"Couldn’t send the link.")}};
 $("siOut").onclick=async()=>{try{await api("/api/login",{method:"POST",headers:H(),body:JSON.stringify({action:"logout"})})}catch(e){}saveCode("");toast("You’re signed out.");go("home");loadBilling()};
-$("hdrSignIn").onclick=()=>$("profileBtn").click();
-(async()=>{const t=new URLSearchParams(location.search).get("login");if(!t)return;try{const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:t})}),d=await r.json();if(!r.ok)throw d;saveCode(d.session);history.replaceState(null,"",location.pathname);toast("You’re signed in.");go("chat");loadBilling()}catch(e){toast((e&&e.error)||"That sign-in link didn’t work.")}})();
+$("hdrSignIn").onclick=()=>{location.href="login.html"};
+(async()=>{const t=new URLSearchParams(location.search).get("login");if(!t)return;try{const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:t})}),d=await r.json();if(!r.ok)throw d;saveCode(d.session);history.replaceState(null,"",location.pathname);location.href="profile.html"}catch(e){toast((e&&e.error)||"That sign-in link didn’t work.")}})();
 $("crawlGo").onclick=async()=>{const u=$("crawlUrl").value.trim();if(!u){toast("Enter your website address.");return}$("crawlNote").textContent="Reading your website…";try{const d=await api("/api/crawl",{method:"POST",headers:H(),body:JSON.stringify({url:u})});$("crawlNote").textContent="Added "+d.added+" page"+(d.added===1?"":"s")+" from "+d.pages+" read.";renderBrain()}catch(e){$("crawlNote").textContent=(e&&e.error)||"Couldn’t import that website."}};
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-reply]");if(!b)return;const ta=document.querySelector('[data-rt="'+b.dataset.reply+'"]'),t=ta&&ta.value.trim();if(!t){toast("Write a reply first.");return}try{const d=await api("/api/inbox",{method:"POST",headers:H(),body:JSON.stringify({id:b.dataset.reply,reply:t})});toast(d.emailed?"Reply sent by email and to their chat.":"Reply posted to their chat.");renderInbox()}catch(x){toast((x&&x.error)||"Couldn’t send.")}});
 loadBilling();
