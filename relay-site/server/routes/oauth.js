@@ -28,18 +28,25 @@ const cookie = (v, age) => "rly_oa=" + v + "; Path=/api/oauth; HttpOnly; Secure;
 const fail = (res, msg) => { res.setHeader("Set-Cookie", cookie("", 0)); res.setHeader("Cache-Control", "no-store"); res.status(302).setHeader("Location", "/login.html#error=" + encodeURIComponent(msg)); res.end(); };
 const get = async (url, h) => { const r = await fetch(url, { headers: h, signal: AbortSignal.timeout(10000) }); if (!r.ok) throw new Error("provider " + r.status); return r.json(); };
 
+
+const mk = async (p, u) => {
+  const part = () => b64u(crypto.randomBytes(6)).replace(/[^A-Za-z0-9]/g, "").toUpperCase().padEnd(6, "7").slice(0, 6);
+  const code = "RLY-" + part() + "-" + part(), days = Number(process.env.TRIAL_DAYS) || 7;
+  const rec = { code, plan: "basic", status: "trial", active: true, exp: Date.now() + days * 864e5, email: u.email || "", name: u.name || "", pic: u.pic || "", provider: p, created: Date.now() };
+  await cmd("SET", "code:" + code, JSON.stringify(rec)); await cmd("SADD", "accts", code); return code;
+};
+const sess = async code => { const t = "ses_" + crypto.randomBytes(16).toString("hex"); await cmd("SET", "ses:" + t, code, "EX", 2592000); return t; };
+const hit = async (key, max) => { const n = Number(await cmd("INCR", key)) || 0; if (n === 1) await cmd("EXPIRE", key, 900); return n > max; };
+const scr = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 64, { N: 16384, r: 8, p: 1 }, (e, k) => e ? no(e) : ok(k)));
+const ipOf = req => String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+const bad = (res, s, m) => res.status(s).json({ error: m });
+
 async function account(p, u) {
   const ik = "oid:" + p + ":" + u.id, em = u.email && u.verified ? "em:" + u.email.toLowerCase() : "";
   let code = await cmd("GET", ik);
   if (!code && em) code = await cmd("GET", em);
   if (code && !(await cmd("GET", "code:" + code))) code = null;
-  if (!code) {
-    const part = () => b64u(crypto.randomBytes(6)).replace(/[^A-Za-z0-9]/g, "").toUpperCase().padEnd(6, "7").slice(0, 6);
-    code = "RLY-" + part() + "-" + part();
-    const days = Number(process.env.TRIAL_DAYS) || 7;
-    const rec = { code, plan: "basic", status: "trial", active: true, exp: Date.now() + days * 864e5, email: u.email || "", name: u.name || "", pic: u.pic || "", provider: p, created: Date.now() };
-    await cmd("SET", "code:" + code, JSON.stringify(rec)); await cmd("SADD", "accts", code);
-  }
+  if (!code) code = await mk(p, u);
   await cmd("SET", ik, code); if (em) await cmd("SET", em, code, "NX");
   return code;
 }
@@ -57,6 +64,26 @@ module.exports = async (req, res) => {
       return res.json({ confirmed: true, name: r.name || "", email: r.email || "", pic: r.pic || "", provider: r.provider || "access code", created: r.created,
         codeHint: "RLY-••••••-" + String(a.code).slice(-6), plan: r.plan, planName: r.tester ? "Premium (test access)" : p.name, price: r.tester ? 0 : p.price, status: r.tester ? "tester" : (r.status || "active"), trialEnd: r.exp || r.trialEnd, nextBill: r.nextBill, until: r.until,
         stats: { conversations: await n("conv"), conversationLimit: p.conv, messages: await n("msg"), knowledgeDocs: (await jget("kb:" + a.code, [])).length } });
+    }
+    if (seg[0] === "signup" || seg[0] === "signin") {
+      if (req.method !== "POST") return bad(res, 405, "Use the sign-in form.");
+      const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+      const email = String(b.email || "").trim().toLowerCase(), pw = String(b.password || ""), ip = ipOf(req);
+      if (!/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return bad(res, 400, "Please enter a valid email address.");
+      if (seg[0] === "signup") {
+        if (pw.length < 8 || pw.length > 128) return bad(res, 400, "Choose a password with at least 8 characters.");
+        if (await hit("rl:up:" + ip, 10)) return bad(res, 429, "Too many attempts. Please wait a few minutes.");
+        if (await cmd("GET", "pw:" + email)) return bad(res, 409, "An account with that email already exists. Try signing in.");
+        const code = await mk("email", { email, name: String(b.name || "").trim().slice(0, 80) }), salt = crypto.randomBytes(16);
+        await cmd("SET", "pw:" + email, JSON.stringify({ code, salt: salt.toString("hex"), hash: (await scr(pw, salt)).toString("hex") }));
+        return res.json({ session: await sess(code) });
+      }
+      if ((await hit("rl:in:" + ip, 20)) || (await hit("rl:in:" + email, 8))) return bad(res, 429, "Too many attempts. Please wait a few minutes.");
+      const raw = await cmd("GET", "pw:" + email), rec = raw ? JSON.parse(raw) : null;
+      const got = await scr(pw, rec ? Buffer.from(rec.salt, "hex") : Buffer.alloc(16)), want = rec ? Buffer.from(rec.hash, "hex") : Buffer.alloc(64);
+      if (!rec || !crypto.timingSafeEqual(got, want)) return bad(res, 401, "That email or password isn’t right.");
+      if (!(await cmd("GET", "code:" + rec.code))) return bad(res, 401, "That email or password isn’t right.");
+      return res.json({ session: await sess(rec.code) });
     }
     const k = seg[0];
     if (!Object.prototype.hasOwnProperty.call(P, k)) return res.status(404).json({ error: "Not found" });
@@ -76,8 +103,7 @@ module.exports = async (req, res) => {
     const h = { Authorization: "Bearer " + tok.access_token, Accept: "application/json", "User-Agent": "relay" };
     const raw = await get(P[k].info, h), extra = k === "github" ? await get("https://api.github.com/user/emails", h).catch(() => []) : null;
     const prof = P[k].map(raw, extra); if (!prof.id) return fail(res, "We couldn’t read your profile.");
-    const code = await account(k, prof), session = "ses_" + crypto.randomBytes(16).toString("hex");
-    await cmd("SET", "ses:" + session, code, "EX", 2592000);
+    const code = await account(k, prof), session = await sess(code);
     res.setHeader("Set-Cookie", cookie("", 0)); res.status(302).setHeader("Location", "/login.html#session=" + session); return res.end();
   } catch (e) { return fail(res, "Something went wrong. Please try again."); }
 };
