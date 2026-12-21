@@ -105,5 +105,9 @@ module.exports = async (req, res) => {
     const prof = P[k].map(raw, extra); if (!prof.id) return fail(res, "We couldn’t read your profile.");
     const code = await account(k, prof), session = await sess(code);
     res.setHeader("Set-Cookie", cookie("", 0)); res.status(302).setHeader("Location", "/login.html#session=" + session); return res.end();
-  } catch (e) { return fail(res, "Something went wrong. Please try again."); }
+  } catch (e) {
+    // Write the real cause to the Vercel logs (long secret-looking strings are hidden), then show the visitor the usual message.
+    console.error("[oauth] " + (e && e.name ? e.name : "Error") + ": " + String(e && e.message ? e.message : e).replace(/[A-Za-z0-9=_\-]{20,}/g, "[hidden]").slice(0, 200));
+    return fail(res, "Something went wrong. Please try again.");
+  }
 };
