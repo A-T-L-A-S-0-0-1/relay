@@ -11,13 +11,7 @@ const P = {
   microsoft: { name: "Microsoft", auth: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize", token: "https://login.microsoftonline.com/common/oauth2/v2.0/token", info: "https://graph.microsoft.com/oidc/userinfo", scope: "openid email profile",
     map: u => ({ id: u.sub, email: u.email, verified: false, name: u.name, pic: "" }) },   // Microsoft emails are not proof of ownership, so they never link accounts
   github: { name: "GitHub", auth: "https://github.com/login/oauth/authorize", token: "https://github.com/login/oauth/access_token", info: "https://api.github.com/user", scope: "read:user user:email",
-    map: (u, extra) => { const e = (extra || []).find(x => x.primary && x.verified); return { id: String(u.id), email: e ? e.email : "", verified: !!e, name: u.name || u.login, pic: u.avatar_url }; } },
-  facebook: { name: "Facebook", auth: "https://www.facebook.com/v19.0/dialog/oauth", token: "https://graph.facebook.com/v19.0/oauth/access_token", info: "https://graph.facebook.com/v19.0/me?fields=id,name,email,picture.type(large)", scope: "email public_profile",
-    map: u => ({ id: u.id, email: u.email, verified: false, name: u.name, pic: u.picture && u.picture.data && u.picture.data.url }) },
-  linkedin: { name: "LinkedIn", auth: "https://www.linkedin.com/oauth/v2/authorization", token: "https://www.linkedin.com/oauth/v2/accessToken", info: "https://api.linkedin.com/v2/userinfo", scope: "openid profile email",
-    map: u => ({ id: u.sub, email: u.email, verified: u.email_verified === true || u.email_verified === "true", name: u.name, pic: u.picture }) },
-  discord: { name: "Discord", auth: "https://discord.com/oauth2/authorize", token: "https://discord.com/api/oauth2/token", info: "https://discord.com/api/users/@me", scope: "identify email",
-    map: u => ({ id: u.id, email: u.email, verified: u.verified === true, name: u.global_name || u.username, pic: u.avatar ? "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png" : "" }) }
+    map: (u, extra) => { const e = (extra || []).find(x => x.primary && x.verified); return { id: String(u.id), email: e ? e.email : "", verified: !!e, name: u.name || u.login, pic: u.avatar_url }; } }
 };
 const cred = k => ({ id: process.env[k.toUpperCase() + "_CLIENT_ID"], secret: process.env[k.toUpperCase() + "_CLIENT_SECRET"] });
 const on = k => { const c = cred(k); return !!(c.id && c.secret); };
