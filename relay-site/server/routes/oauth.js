@@ -11,11 +11,17 @@ const P = {
   microsoft: { name: "Microsoft", auth: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize", token: "https://login.microsoftonline.com/common/oauth2/v2.0/token", info: "https://graph.microsoft.com/oidc/userinfo", scope: "openid email profile",
     map: u => ({ id: u.sub, email: u.email, verified: false, name: u.name, pic: "" }) },   // Microsoft emails are not proof of ownership, so they never link accounts
   github: { name: "GitHub", auth: "https://github.com/login/oauth/authorize", token: "https://github.com/login/oauth/access_token", info: "https://api.github.com/user", scope: "read:user user:email",
-    map: (u, extra) => { const e = (extra || []).find(x => x.primary && x.verified); return { id: String(u.id), email: e ? e.email : "", verified: !!e, name: u.name || u.login, pic: u.avatar_url }; } }
+    map: (u, extra) => { const e = (extra || []).find(x => x.primary && x.verified); return { id: String(u.id), email: e ? e.email : "", verified: !!e, name: u.name || u.login, pic: u.avatar_url }; } },
+  facebook: { name: "Facebook", auth: "https://www.facebook.com/v19.0/dialog/oauth", token: "https://graph.facebook.com/v19.0/oauth/access_token", info: "https://graph.facebook.com/v19.0/me?fields=id,name,email,picture.type(large)", scope: "email public_profile",
+    map: u => ({ id: u.id, email: u.email, verified: false, name: u.name, pic: u.picture && u.picture.data && u.picture.data.url }) },
+  linkedin: { name: "LinkedIn", auth: "https://www.linkedin.com/oauth/v2/authorization", token: "https://www.linkedin.com/oauth/v2/accessToken", info: "https://api.linkedin.com/v2/userinfo", scope: "openid profile email",
+    map: u => ({ id: u.sub, email: u.email, verified: u.email_verified === true || u.email_verified === "true", name: u.name, pic: u.picture }) },
+  discord: { name: "Discord", auth: "https://discord.com/oauth2/authorize", token: "https://discord.com/api/oauth2/token", info: "https://discord.com/api/users/@me", scope: "identify email",
+    map: u => ({ id: u.id, email: u.email, verified: u.verified === true, name: u.global_name || u.username, pic: u.avatar ? "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png" : "" }) }
 };
 const cred = k => ({ id: process.env[k.toUpperCase() + "_CLIENT_ID"], secret: process.env[k.toUpperCase() + "_CLIENT_SECRET"] });
 const on = k => { const c = cred(k); return !!(c.id && c.secret); };
-const origin = req => (process.env.SITE_URL || "https://" + req.headers.host).replace(/\/$/, "");
+const origin = req => (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL : "https://" + req.headers.host)).trim().replace(/\/+$/, "");
 const b64u = b => b.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const cookie = (v, age) => "rly_oa=" + v + "; Path=/api/oauth; HttpOnly; Secure; SameSite=Lax; Max-Age=" + age;
@@ -99,9 +105,5 @@ module.exports = async (req, res) => {
     const prof = P[k].map(raw, extra); if (!prof.id) return fail(res, "We couldn’t read your profile.");
     const code = await account(k, prof), session = await sess(code);
     res.setHeader("Set-Cookie", cookie("", 0)); res.status(302).setHeader("Location", "/login.html#session=" + session); return res.end();
-  } catch (e) {
-    // Write the real cause to the Vercel logs (long secret-looking strings are hidden), then show the visitor the usual message.
-    console.error("[oauth] " + (e && e.name ? e.name : "Error") + ": " + String(e && e.message ? e.message : e).replace(/[A-Za-z0-9=_\-]{20,}/g, "[hidden]").slice(0, 200));
-    return fail(res, "Something went wrong. Please try again.");
-  }
+  } catch (e) { return fail(res, "Something went wrong. Please try again."); }
 };
