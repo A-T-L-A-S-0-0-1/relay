@@ -99,11 +99,11 @@ module.exports = async (req, res) => {
     if (!st || !ver || !same(st, q.get("state") || "") || !q.get("code")) return fail(res, "That sign-in expired. Please try again.");
     const tr = await fetch(P[k].token, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, signal: AbortSignal.timeout(10000),
       body: new URLSearchParams({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: redirect, client_id: c.id, client_secret: c.secret, code_verifier: ver }) });
-    const tok = await tr.json(); if (!tok.access_token) return fail(res, "We couldn’t finish signing you in.");
+    const tok = await tr.json().catch(() => ({})); if (!tok.access_token) { console.error("[oauth]", k, "token exchange failed:", tok.error || tr.status, tok.error_description || ""); return fail(res, "We couldn’t finish signing you in with " + P[k].name + " (" + (tok.error || "http " + tr.status) + ")."); }
     const h = { Authorization: "Bearer " + tok.access_token, Accept: "application/json", "User-Agent": "relay" };
     const raw = await get(P[k].info, h), extra = k === "github" ? await get("https://api.github.com/user/emails", h).catch(() => []) : null;
     const prof = P[k].map(raw, extra); if (!prof.id) return fail(res, "We couldn’t read your profile.");
     const code = await account(k, prof), session = await sess(code);
     res.setHeader("Set-Cookie", cookie("", 0)); res.status(302).setHeader("Location", "/login.html#session=" + session); return res.end();
-  } catch (e) { return fail(res, "Something went wrong. Please try again."); }
+  } catch (e) { console.error("[oauth] error:", e && e.name, e && e.message); const why = (e && e.name ? e.name : "Error") + (e && /^provider \d+$/.test(e.message) ? ": " + e.message : ""); return fail(res, "Something went wrong (" + why + "). Please try again."); }
 };
