@@ -899,8 +899,20 @@ html::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
   .ha-b1{translate:calc(var(--b1x,0)*.35cqw) 0}.ha-b2{translate:calc(var(--b2x,0)*.35cqw) 0}.ha-tk{translate:none}
   .ha-sph{right:calc(58px + var(--u)*8)!important;top:104px!important;width:calc(var(--u)*118)!important;height:calc(var(--u)*118)!important;translate:calc(var(--sx,0)*.4cqw) calc(var(--sy,0)*.3cqw)}
 }
+
+/* Seamless scene change: the next photo slides in over the current one. No flat colour in between. */
+.ha-wipe{display:none!important}
+.ha-bg{background:#0b0b0c}
+.ha-photos{transition:translate .4s ease-out,opacity .7s ease}
+#hero2:not(.ph-ready) .ha-photos{opacity:0}
+.ha-photos i{transition:none}
+#hero2[data-prev="0"] .p0,#hero2[data-prev="1"] .p1,#hero2[data-prev="2"] .p2,#hero2[data-prev="3"] .p3,#hero2[data-prev="4"] .p4{opacity:1;z-index:1}
+#hero2[data-prev][data-sc="0"] .p0,#hero2[data-prev][data-sc="1"] .p1,#hero2[data-prev][data-sc="2"] .p2,#hero2[data-prev][data-sc="3"] .p3,#hero2[data-prev][data-sc="4"] .p4{opacity:1;z-index:2;animation:haReveal .85s cubic-bezier(.7,0,.2,1) both}
+@keyframes haReveal{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){#hero2[data-prev][data-sc] .ha-photos i{animation:none}}
 </style>
 
+<link rel="preload" as="image" href="scene-0.webp" type="image/webp" fetchpriority="high">
 </head>
 <body cz-shortcut-listen="true">
 <div class="wrap"><aside aria-label="Quick navigation" class="rail">
@@ -1461,7 +1473,7 @@ function haApply(k,anim){
   haKey=k;
   const set=()=>{h.style.setProperty("--ha-l",t.l);h.style.setProperty("--ha-m",t.m);h.style.setProperty("--ha-d",t.d);h.dataset.sc=i};
   h.style.setProperty("--ha-ink",t.ink);h.style.setProperty("--ha-btn",t.btn);h.style.setProperty("--ha-btnink",t.btnInk);
-  if(anim&&!haReduced){w.style.background=haGrad(t);w.classList.remove("run");void w.offsetWidth;w.classList.add("run");w.onanimationend=()=>{set();w.classList.remove("run")}}else set();
+  const cur=h.dataset.sc;if(anim&&!haReduced&&cur!==undefined&&cur!==String(i)){h.dataset.prev=cur;h.dataset.sc=i;setTimeout(()=>{if(haKey===k)set()},380)}else set();
   const u=UC[k];$("haB1").textContent=u[0][0];$("haB2").textContent=u[0][1];
   $("haNum").textContent="0"+(i+1);$("haName").textContent=k;
   $("haPeekN").textContent="0"+(((i+1)%HK.length)+1);$("haPeekT").textContent=nx;
@@ -1473,6 +1485,7 @@ function haStop(){haPaused=true;clearInterval(haAuto)}
 heroInd.onchange=()=>{haStop();haApply(heroInd.value,true)};
 $("haPeek").onclick=()=>{haStop();haApply(HK[(HK.indexOf(haKey)+1)%HK.length],true)};
 haApply(HK[0],false);
+(()=>{const h=$("hero2"),d=[0,1,2,3,4].map(x=>{const im=new Image();im.src="scene-"+x+".webp";return im.decode?im.decode().catch(()=>{}):Promise.resolve()});Promise.race([d[0],new Promise(r=>setTimeout(r,1800))]).then(()=>h.classList.add("ph-ready"))})();
 if(!haReduced){
   haAuto=setInterval(()=>{if(!document.hidden&&!haPaused&&document.querySelector('.page[data-page="home"].on'))haApply(HK[(HK.indexOf(haKey)+1)%HK.length],true)},8000);
   const hh=$("hero2");hh.addEventListener("pointerenter",()=>{haPaused=true});hh.addEventListener("pointerleave",()=>{if(haAuto)haPaused=false});
