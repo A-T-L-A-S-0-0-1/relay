@@ -58,8 +58,9 @@ module.exports = async (req, res) => {
       method: "POST",
       headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "content-type": "application/json" },
       body: JSON.stringify({
-        model: code ? (process.env.MODEL || "llama-3.3-70b-versatile") : (process.env.DEMO_MODEL || "llama-3.1-8b-instant"),
-        max_tokens: 1000,
+        model: code ? (process.env.MODEL || "openai/gpt-oss-120b") : (process.env.DEMO_MODEL || "openai/gpt-oss-20b"),
+        max_tokens: 1500,
+        reasoning_effort: "low",
         messages: [{ role: "system", content: system }, ...msgs]
       })
     });

@@ -6,7 +6,7 @@ module.exports = async (req, res) => {
   if (!process.env.CRON_SECRET || key !== process.env.CRON_SECRET) return res.status(401).json({ error: "Add ?key=YOUR_CRON_SECRET to the address." });
   const has = n => !!process.env[n];
   const out = {
-    settings: { ANTHROPIC_API_KEY: has("ANTHROPIC_API_KEY"), FLW_SECRET_KEY: has("FLW_SECRET_KEY"), RESEND_API_KEY: has("RESEND_API_KEY"), FROM_EMAIL: has("FROM_EMAIL"), SITE_URL: has("SITE_URL"), DATABASE: has("KV_REST_API_URL") || has("UPSTASH_REDIS_REST_URL") },
+    settings: { ANTHROPIC_API_KEY: has("ANTHROPIC_API_KEY"), GROQ_API_KEY: has("GROQ_API_KEY"), FLW_SECRET_KEY: has("FLW_SECRET_KEY"), RESEND_API_KEY: has("RESEND_API_KEY"), FROM_EMAIL: has("FROM_EMAIL"), SITE_URL: has("SITE_URL"), DATABASE: has("KV_REST_API_URL") || has("UPSTASH_REDIS_REST_URL") },
     currency: process.env.CURRENCY || "USD",
     prices: Object.fromEntries(Object.entries(PLANS).filter(([, p]) => p.price).map(([k, p]) => [k, p.price]))
   };

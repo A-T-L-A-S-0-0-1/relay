@@ -24,7 +24,8 @@ Check the Terms, Privacy and Refund pages and have a lawyer review them.
 ## 4. Settings (Environment Variables)
 | Name | Value |
 |---|---|
-| ANTHROPIC_API_KEY | Your Anthropic key |
+| ANTHROPIC_API_KEY | Your Anthropic key (website agent) |
+| GROQ_API_KEY | Your Groq key (main assistant chat) |
 | FLW_SECRET_KEY | Flutterwave secret key (test key first, live key at launch) |
 | CRON_SECRET | Any long random text. Vercel sends it to the daily job |
 | RESEND_API_KEY | From Resend |
@@ -32,7 +33,7 @@ Check the Terms, Privacy and Refund pages and have a lawyer review them.
 | POW_SECRET | Optional. Any long random text used to sign the chat bubble's verification (falls back to CRON_SECRET) |
 | FROM_EMAIL | e.g. Relay <hello@yourdomain.com> (a domain verified in Resend) |
 | SITE_URL | https://yourdomain.com |
-| MODEL, DEMO_MODEL, AGENT_MODEL | Optional. Defaults: claude-sonnet-5-5, claude-haiku-5-5, claude-haiku-5-5 |
+| MODEL, DEMO_MODEL, AGENT_MODEL | Optional. Defaults: openai/gpt-oss-120b (Groq), openai/gpt-oss-20b (Groq), claude-haiku-5-5 |
 | CURRENCY, VERIFY_AMOUNT, CHARGE_COUNTRY | Optional. Defaults: USD, 1, NG |
 
 The Upstash settings (KV_REST_API_URL, KV_REST_API_TOKEN) are added by the Marketplace integration.

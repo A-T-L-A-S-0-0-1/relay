@@ -15,6 +15,6 @@ module.exports = async (req, res) => {
       return res.json({ ok: true });
     }
     const p = PLANS[r.plan] || {};
-    return res.json({ status: r.status || "active", plan: r.plan, planName: p.name, price: p.price, trialEnd: r.trialEnd, nextBill: r.nextBill, until: r.until, last4: r.last4 });
+    return res.json({ status: r.status || "active", plan: r.plan, planName: p.name, price: p.price, trialEnd: r.trialEnd, nextBill: r.nextBill, until: r.until, last4: r.last4, email: r.email });
   } catch (e) { return res.status(500).json({ error: "Something went wrong." }); }
 };

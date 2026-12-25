@@ -40,7 +40,6 @@ const routes = {
   oauth: safe("oauth", () => require("../server/routes/oauth")),
   plans: safe("plans", () => require("../server/routes/plans")),
   stats: safe("stats", () => require("../server/routes/stats")),
-  work: safe("work", () => require("../server/routes/work")),
   trial: safe("trial", () => require("../server/routes/trial"))
 };
 
