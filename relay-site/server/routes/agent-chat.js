@@ -72,12 +72,14 @@ module.exports = async (req, res) => {
     const docs = await jget("kb:" + code, []);
     const found = await retrieve(docs, msgs.filter(m => m.role === "user").slice(-2).map(m => m.content).join(" "));
     const ov = docs.find(d => d.src === "overview");
-    if (ov && !found.some(c => c.title === ov.title)) found.unshift({ title: ov.title, text: ov.text });
-    const system = agentPrompt(cfg, found);
+    const rest = found.filter(c => !ov || c.title !== ov.title);
+    if (!rest.length) docs.filter(d => d !== ov).slice(0, 3).forEach(d => rest.push({ title: d.title, text: d.text.slice(0, 900) }));
+    if (ov) rest.unshift({ title: ov.title, text: ov.text });
+    const system = agentPrompt(cfg, rest) + "\n\nWhen asked what the business offers or does, answer from the KNOWLEDGE above, summarising the services you find there. Hand off only if the answer is truly not in it.";
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "content-type": "application/json" },
-      body: JSON.stringify({ model: process.env.AGENT_MODEL || "openai/gpt-oss-20b", max_tokens: 1200, reasoning_effort: "low", messages: [{ role: "system", content: system }, ...msgs] })
+      body: JSON.stringify({ model: process.env.AGENT_MODEL || "openai/gpt-oss-120b", max_tokens: 1200, reasoning_effort: "low", messages: [{ role: "system", content: system }, ...msgs] })
     });
     const d = await r.json();
     if (!r.ok) throw new Error((d.error && d.error.message) || "api error");

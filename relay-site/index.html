@@ -1070,11 +1070,9 @@ html::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 </div></section>
 <section class="page" data-page="brain"><div class="phead" data-eyebrow="KNOWLEDGE"><h2>Teach Relay <em>your business</em></h2><p class="sub">Add your prices, FAQs and policies. Relay answers from them, and remembers what matters.</p></div>
 <div class="tile note-t" id="brainGate" style="margin-bottom:14px"><span>Start your free trial to teach Relay your business.</span><button class="buy" data-go="pricing">Start my free trial</button></div>
-<div class="bento brain"><div class="tile" style="grid-column:span 2"><h3>Knowledge</h3><div class="kform"><label>Title<input id="kbTitle" placeholder="e.g. Prices and packages"/></label><label>Content<textarea id="kbText" placeholder="Paste your FAQs, price list, policies, opening hours…" rows="6"></textarea></label>
-<div class="crawl"><label>Scan your whole website<span class="rowx"><input id="crawlUrl" placeholder="https://yourbusiness.com"/><button class="ghost" id="crawlGo" type="button">Scan site</button></span></label><small class="cap" id="crawlNote" style="text-align:left"></small></div>
+<div id="kbx"><div class="kbtabs" role="tablist"><button type="button" class="on" data-kt="scan">🔍 Scan website</button><button type="button" data-kt="add">✍️ Add text or file</button><button type="button" data-kt="list">📚 Added knowledge <b id="kbCount">0</b></button><button type="button" data-kt="mem">🧠 Memory</button></div><div class="tile kp on" data-kp="scan"><h3>Scan your whole website</h3><p class="cap">Relay reads up to 40 pages and writes a Services overview your agent uses to answer customers.</p><div class="crawl"><span class="rowx"><input id="crawlUrl" aria-label="Website address" placeholder="https://yourbusiness.com"/><button class="buy" id="crawlGo" type="button">Scan site</button></span><small class="cap" id="crawlNote" aria-live="polite"></small></div></div><div class="tile kp" data-kp="add"><h3>Add text or a file</h3><div class="kform"><label>Title<input id="kbTitle" placeholder="e.g. Prices and packages"/></label><label>Content<textarea id="kbText" placeholder="Paste your FAQs, price list, policies, opening hours…" rows="6"></textarea></label>
 <label class="drop" for="kbFile" id="kbDrop"><span class="ico" data-i="doc"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg></span><b>Drop a file here, or click to upload</b><small>.txt, .md or .csv</small></label><input accept=".txt,.md,.csv,text/*" hidden="" id="kbFile" type="file"/>
-<div class="krow"><span class="cap">Used for every answer, from the next message</span><button class="buy" id="kbAdd">Add to knowledge</button></div></div><div class="klist" id="kbList"></div></div>
-<div class="tile"><h3>Long-term memory</h3><p class="cap" style="text-align:left;margin:0 0 8px">Facts Relay chose to keep. Forget anything you don’t want remembered.</p><div class="klist" id="factList"></div></div></div></section>
+<div class="krow"><span class="cap">Used for every answer, from the next message</span><button class="buy" id="kbAdd">Add to knowledge</button></div></div></div></div><div class="tile kp" data-kp="list"><h3>Added knowledge</h3><p class="cap">Everything your agent can answer from.</p><div class="klist" id="kbList"></div></div><div class="tile kp" data-kp="mem"><h3>Long-term memory</h3><p class="cap">Facts Relay chose to keep. Forget anything you don’t want remembered.</p><div class="klist" id="factList"></div></div></div></section>
 <section class="page" data-page="pricing"><section class="pricing" id="pricing">
 <div class="eyebrow">PRICING</div><h2>Simple pricing that <em>grows</em> with you</h2>
 <p class="sub">Try any plan free for 14 days. A card is required, but you aren’t charged until day 14, and you can cancel any time before then.</p>
@@ -10168,6 +10166,23 @@ html.paid .hcta,html.paid .buy[data-go="pricing"],html.paid #trialBtn,html.paid 
   const oldShow=show;show=function(n){oldShow(n);if(n==="pricing"&&CODE)sync()};
   if(CODE)root.classList.add("paid");
   sync();
+})();
+</script>
+<style>
+#kbx{max-width:900px;margin:0 auto}.kbtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.kbtabs button{flex:1 1 170px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.kbtabs button.on{background:#f3701e;color:#1a1a1a;border-color:#f3701e}.kbtabs b{display:inline-block;min-width:22px;border-radius:99px;background:rgba(127,127,127,.28);margin-left:4px}
+.kp{display:none}.kp.on{display:block}.kp .cap{text-align:left;margin:0 0 14px}#kbx #crawlUrl{min-height:52px}
+html.member .hcta,html.member #trialBtn,html.member .buy[data-go="pricing"],html.member .cta-band,html.member .ha-n,html.member .pillm .fld.hm:last-child,html.member #hdrSignIn,html.member #hdrSignUp{display:none!important}
+</style>
+<script>
+(function(){
+  function tab(n){document.querySelectorAll("[data-kt]").forEach(b=>b.classList.toggle("on",b.dataset.kt===n));document.querySelectorAll("[data-kp]").forEach(p=>p.classList.toggle("on",p.dataset.kp===n))}
+  document.querySelectorAll("[data-kt]").forEach(b=>b.onclick=()=>tab(b.dataset.kt));
+  const list=$("kbList");new MutationObserver(()=>{$("kbCount").textContent=list.querySelectorAll("[data-kb]").length}).observe(list,{childList:true});
+  const add=$("kbAdd").onclick;$("kbAdd").onclick=async()=>{const had=$("kbText").value;await add();if(had&&!$("kbText").value)tab("list")};
+  const member=()=>document.documentElement.classList.toggle("member",!!CODE);
+  const oldSave=saveCode;saveCode=function(c){oldSave(c);member()};member();
 })();
 </script>
 </body></html>
