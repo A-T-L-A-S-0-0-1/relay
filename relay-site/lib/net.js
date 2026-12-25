@@ -21,7 +21,7 @@ async function get(url, { max = 1500000, ms = 8000 } = {}) {
     let r; try { r = await fetch(u.href, { redirect: "manual", signal: ac.signal, headers: { "user-agent": "RelayBot/1.0 (website knowledge import)", accept: "text/html,text/plain" } }); } finally { clearTimeout(t); }
     if ([301, 302, 303, 307, 308].includes(r.status)) { u = new URL(r.headers.get("location"), u); continue; }
     if (!r.ok) throw new Error("The page returned an error (" + r.status + ").");
-    if (!/text\/(html|plain)|xhtml/.test(r.headers.get("content-type") || "")) throw new Error("That address isn’t a web page.");
+    if (!/text\/(html|plain)|xml/.test(r.headers.get("content-type") || "")) throw new Error("That address isn’t a web page.");
     return { url: u.href, body: (await r.text()).slice(0, max) };
   }
   throw new Error("Too many redirects.");

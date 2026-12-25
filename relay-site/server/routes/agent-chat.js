@@ -70,7 +70,10 @@ module.exports = async (req, res) => {
       if (n > PLANS[rec.plan].conv) return res.status(429).json({ error: "This assistant is unavailable right now. Please contact the business directly." });
     }
     const docs = await jget("kb:" + code, []);
-    const system = agentPrompt(cfg, await retrieve(docs, msgs.filter(m => m.role === "user").slice(-2).map(m => m.content).join(" ")));
+    const found = await retrieve(docs, msgs.filter(m => m.role === "user").slice(-2).map(m => m.content).join(" "));
+    const ov = docs.find(d => d.src === "overview");
+    if (ov && !found.some(c => c.title === ov.title)) found.unshift({ title: ov.title, text: ov.text });
+    const system = agentPrompt(cfg, found);
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "content-type": "application/json" },

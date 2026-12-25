@@ -24,13 +24,19 @@
       '.f{display:flex;gap:8px;padding:10px;border-top:1px solid #eee}.f input{flex:1;min-width:0;font-size:16px;border:1px solid #ddd;border-radius:12px;padding:10px}.f button{border:0;border-radius:12px;background:' + col + ';color:' + fg + ';padding:0 16px;cursor:pointer}' +
       '.x{font-size:11px;text-align:center;color:#999;padding:0 0 8px}' +
       '@media(max-width:480px){.p{inset:0;width:auto;height:auto;border-radius:0}.h{padding-top:calc(14px + env(safe-area-inset-top,0px))}.f{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}}' +
+      '.w{display:contents}.side{display:none}.chips{display:none;flex-wrap:wrap;gap:6px;padding:0 10px 8px}.chips button{border:1px solid #ddd;background:#fff;color:#1a1a1a;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;text-align:left}' +
+      '.in .fab,.in .h button{display:none}.in .p{display:flex;inset:0;width:auto;height:auto;border-radius:16px;box-shadow:none;border:1px solid #e6e2dc}.in .chips{display:flex}' +
+      '.in.wide .p{display:grid;grid-template-columns:minmax(220px,32%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto}.in.wide .h{display:none}.in.wide .side{display:flex;grid-column:1;grid-row:1/-1;flex-direction:column;gap:10px;padding:24px;overflow:auto;background:' + col + ';color:' + fg + '}.side b{font-size:22px}.side p{margin:0;font-size:14px;line-height:1.5}' +
+      '.in.wide .m,.in.wide .chips,.in.wide .f,.in.wide .x{grid-column:2}.in.wide .side .chips{display:flex;flex-direction:column;padding:8px 0 0}.in.wide .p>.chips{display:none}' +
       '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style>' +
-      '<button class="fab" type="button" aria-label="Open chat" aria-expanded="false">💬</button>' +
+      '<div class="w"><button class="fab" type="button" aria-label="Open chat" aria-expanded="false">💬</button>' +
       '<div class="p" role="dialog" aria-label="Chat">' +
       '<div class="h"><span></span><button type="button" aria-label="Close chat">✕</button></div>' +
+      '<div class="side"><b></b><p></p><div class="chips"></div></div>' +
       '<div class="m" role="log" aria-live="polite" aria-label="Conversation"></div>' +
+      '<div class="chips"></div>' +
       '<div class="f"><input placeholder="Type your message…" aria-label="Message"><button type="button">Send</button></div>' +
-      '<div class="x">Powered by Relay</div></div>';
+      '<div class="x">Powered by Relay</div></div></div>';
     var q = function (x) { return sh.querySelector(x); },
       panel = q(".p"), box = q(".m"), inp = q(".f input"),
       fab = q(".fab"), closeBtn = q(".h button"), sendBtn = q(".f button");
@@ -113,5 +119,19 @@
       busy = false;
     }
     sendBtn.onclick = send; inp.onkeydown = function (e) { if (e.key === "Enter") send(); };
+    q(".side b").textContent = c.name || "Chat"; q(".side p").textContent = c.welcome || "Hi! How can I help?";
+    sh.querySelectorAll(".chips").forEach(function (row) {
+      ["What services do you offer?", "What are your prices?", "How do I contact you?"].forEach(function (t) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = t;
+        b.onclick = function () { if (busy) return; inp.value = t; send(); }; row.appendChild(b);
+      });
+    });
+    // Inside an iframe that is big enough, fill it instead of showing a bubble. data-layout="bubble" keeps the bubble.
+    var wrap = q(".w"), framed = window.self !== window.top && s.getAttribute("data-layout") !== "bubble";
+    function fit() {
+      var on = framed && window.innerWidth >= 280 && window.innerHeight >= 360;
+      wrap.classList.toggle("in", on); wrap.classList.toggle("wide", on && window.innerWidth >= 700);
+    }
+    window.addEventListener("resize", fit); fit();
   }
 })();
