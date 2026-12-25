@@ -6,7 +6,7 @@
 | GitHub | Holds your code |
 | Vercel (paid plan for a business) | Hosts the site and runs the daily billing job |
 | Upstash Redis (add from Vercel's Marketplace) | Database |
-| Anthropic (console.anthropic.com) | The AI. Needs a card that works internationally |
+| Groq (console.groq.com) | The AI. Has a free tier |
 | Flutterwave | Takes card payments in USD. Ask them to enable card tokenization and USD |
 | Resend (resend.com) | Sends trial reminder and receipt emails. Verify a domain you own |
 
@@ -24,8 +24,7 @@ Check the Terms, Privacy and Refund pages and have a lawyer review them.
 ## 4. Settings (Environment Variables)
 | Name | Value |
 |---|---|
-| ANTHROPIC_API_KEY | Your Anthropic key (website agent) |
-| GROQ_API_KEY | Your Groq key (main assistant chat) |
+| GROQ_API_KEY | Your Groq key (all AI replies) |
 | FLW_SECRET_KEY | Flutterwave secret key (test key first, live key at launch) |
 | CRON_SECRET | Any long random text. Vercel sends it to the daily job |
 | RESEND_API_KEY | From Resend |
@@ -33,7 +32,7 @@ Check the Terms, Privacy and Refund pages and have a lawyer review them.
 | POW_SECRET | Optional. Any long random text used to sign the chat bubble's verification (falls back to CRON_SECRET) |
 | FROM_EMAIL | e.g. Relay <hello@yourdomain.com> (a domain verified in Resend) |
 | SITE_URL | https://yourdomain.com |
-| MODEL, DEMO_MODEL, AGENT_MODEL | Optional. Defaults: openai/gpt-oss-120b (Groq), openai/gpt-oss-20b (Groq), claude-haiku-5-5 |
+| MODEL, DEMO_MODEL, AGENT_MODEL | Optional. Defaults: openai/gpt-oss-120b (Groq), openai/gpt-oss-20b (Groq), openai/gpt-oss-20b |
 | CURRENCY, VERIFY_AMOUNT, CHARGE_COUNTRY | Optional. Defaults: USD, 1, NG |
 
 The Upstash settings (KV_REST_API_URL, KV_REST_API_TOKEN) are added by the Marketplace integration.
@@ -49,7 +48,7 @@ The Upstash settings (KV_REST_API_URL, KV_REST_API_TOKEN) are added by the Marke
 ## 6. Go live
 1. Switch FLW_SECRET_KEY to your live key and redeploy.
 2. Try one real trial with your own card, let a test charge run, then cancel and refund it.
-3. In Anthropic's console, set a monthly spending limit.
+3. Check your Groq usage limits.
 4. Watch Vercel logs and your Flutterwave dashboard daily for the first two weeks.
 
 ## What's included now

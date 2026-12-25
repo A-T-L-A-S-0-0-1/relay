@@ -71,14 +71,14 @@ module.exports = async (req, res) => {
     }
     const docs = await jget("kb:" + code, []);
     const system = agentPrompt(cfg, await retrieve(docs, msgs.filter(m => m.role === "user").slice(-2).map(m => m.content).join(" ")));
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
-      headers: { "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: process.env.AGENT_MODEL || "claude-haiku-5-5", max_tokens: 500, system, messages: msgs })
+      headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ model: process.env.AGENT_MODEL || "openai/gpt-oss-20b", max_tokens: 1200, reasoning_effort: "low", messages: [{ role: "system", content: system }, ...msgs] })
     });
     const d = await r.json();
     if (!r.ok) throw new Error((d.error && d.error.message) || "api error");
-    const o = splitTags((d.content || []).filter(c => c.type === "text").map(c => c.text).join("\n"));
+    const o = splitTags((d.choices && d.choices[0].message.content) || "");
 
     if (!conv) { conv = { id: cid, at: Date.now(), contact: "", handoff: "", owner: [] }; inbox.unshift(conv); }
     conv.msgs = msgs.concat({ role: "assistant", content: o.text }).slice(-40);
