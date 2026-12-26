@@ -10156,11 +10156,13 @@ html.paid .hcta,html.paid .buy[data-go="pricing"],html.paid #trialBtn,html.paid 
     const max=Math.max(1,...d.map(x=>x.conv||0)),pt=d.map((x,i)=>[(i*600/Math.max(1,d.length-1)).toFixed(1),(138-(x.conv||0)/max*120).toFixed(1)].join(","));
     return '<svg viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Conversations per day"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3701e" stop-opacity=".45"/><stop offset="1" stop-color="#f3701e" stop-opacity="0"/></linearGradient></defs><path fill="url(#ag)" d="M0,150 L'+pt.join(" L")+' L600,150Z"/><polyline fill="none" stroke="#f3701e" stroke-width="3" vector-effect="non-scaling-stroke" points="'+pt.join(" ")+'"/></svg>';
   }
+  const a_pic=me=>(me&&/^https:/.test(me.pic||""))?me.pic:"";
   let run=0;
   async function sync(){
     const id=++run;if(!CODE)return off();
     const get=u=>api(u).catch(()=>null);
-    const [me,b0,s,m]=await Promise.all([get("/api/oauth/me"),get("/api/billing"),get("/api/stats"),get("/api/memory")]);
+    const [me,b0,s,m,ib]=await Promise.all([get("/api/oauth/me"),get("/api/billing"),get("/api/stats"),get("/api/memory"),get("/api/inbox")]);
+    const waiting=((ib&&ib.convs)||[]).filter(c=>c.handoff&&!(c.owner&&c.owner.length)).length,pic=(m&&m.pic)||a_pic(me);
     if(id!==run)return;if(!me&&!b0)return off();
     const a=me||{},b=b0||{},p=(m&&m.profile)||{},st=a.stats||{},status=b.status||a.status||"no plan";
     const name=a.name||p.bizName||String(a.email||b.email||"Your account").split("@")[0];
@@ -10169,20 +10171,37 @@ html.paid .hcta,html.paid .buy[data-go="pricing"],html.paid #trialBtn,html.paid 
     const when=status==="trial"?["Free trial ends",day(b.trialEnd||a.trialEnd)]:status==="canceled"?["Access until",day(b.until||a.until)]:["Next payment",day(b.nextBill||a.nextBill)];
     root.classList.add("paid");label(true);
     box.innerHTML='<div class="az">'+
-    '<div class="ac s6 hero-a"><div class="pic">'+esc(name.charAt(0).toUpperCase())+'</div><div class="grow"><h2>'+esc(name)+'</h2><p>'+esc(a.email||b.email||"Signed in with access code")+'</p></div><span class="apill">'+esc(plan+" · "+status.replace("_"," "))+'</span></div>'+
-    '<div class="ac s2"><h3>Usage this month</h3><div class="ring" style="--v:'+(lim?Math.min(100,used/lim*100):0)+'"><span>'+used+'</span></div><p class="mut" style="text-align:center">of '+(lim||"—")+' conversations</p></div>'+
-    '<div class="ac s4"><h3>Last 14 days</h3>'+chart((s&&s.days)||[])+'</div>'+
-    '<div class="ac s2"><h3>Messages</h3><div class="big">'+(st.messages||0)+'</div><p class="mut">handled by Relay</p></div>'+
-    '<div class="ac s2"><h3>Knowledge</h3><div class="big">'+(st.knowledgeDocs||0)+'</div><p class="mut">saved documents</p></div>'+
-    '<div class="ac s2"><h3>Price</h3><div class="big">'+(price?"$"+price:"Free")+'</div><p class="mut">'+(price?"per month":"no charge")+'</p></div>'+
+    '<div class="ac s6 hero-a"><button type="button" class="pic" data-a="pic" aria-label="Upload profile picture">'+(pic?'<img alt="" referrerpolicy="no-referrer" src="'+esc(pic)+'">':esc(name.charAt(0).toUpperCase()))+'<small>Photo</small></button><input type="file" id="picFile" accept="image/*" hidden><div class="grow"><h2>'+esc(name)+'</h2><p>'+esc(a.email||b.email||"Signed in with access code")+'</p></div><span class="apill">'+esc(plan+" · "+status.replace("_"," "))+'</span></div>'+
+    '<div class="ac s2" data-nav="insights" tabindex="0"><h3>Usage this month</h3><div class="ring" style="--v:'+(lim?Math.min(100,used/lim*100):0)+'"><span>'+used+'</span></div><p class="mut" style="text-align:center">of '+(lim||"—")+' conversations</p></div>'+
+    '<div class="ac s4" data-nav="insights" tabindex="0"><h3>Last 14 days</h3>'+chart((s&&s.days)||[])+'</div>'+
+    '<div class="ac s2" data-nav="agent" tabindex="0"><h3>Messages</h3><div class="big">'+(st.messages||0)+'</div><p class="mut">handled by Relay</p></div>'+
+    '<div class="ac s2" data-nav="brain" tabindex="0"><h3>Knowledge</h3><div class="big">'+(st.knowledgeDocs||0)+'</div><p class="mut">saved documents</p></div>'+
+    '<div class="ac s2" data-nav="agent" tabindex="0"><h3>Needs your reply</h3><div class="big">'+waiting+'</div><p class="mut">'+(waiting?"customers waiting":"you’re all caught up")+'</p></div>'+
     '<div class="ac"><h3>Plan and billing</h3>'+kv("Plan",plan)+kv(when[0],when[1])+(b.last4?kv("Card","•••• "+b.last4):"")+(need?'<p class="mut">You won’t be charged unless you confirm.</p>':"")+'<div class="acts">'+(need?'<button class="go" data-a="confirm">Confirm and continue</button>':"")+(can?'<button data-a="cancel">Cancel plan</button>':"")+(!can&&status!=="tester"?'<button class="go" data-a="plans">See plans</button>':"")+'</div></div>'+
     '<div class="ac"><h3>Your business</h3>'+kv("Name",p.bizName||"Not set")+kv("What you do",p.bizDesc||"Not set")+kv("Reply language",p.lang||"Matches the message")+'<div class="acts"><button class="go" data-a="edit">Edit details</button></div></div>'+
     '<div class="ac s6"><h3>Account</h3>'+kv("Signed in with",a.provider||"access code")+kv("Member since",a.created?day(a.created):"—")+(CODE.startsWith("RLY-")?kv("Access code",CODE):a.codeHint?kv("Access code",a.codeHint):"")+
-      '<div class="acts"><button data-a="out">Sign out</button><button class="red" data-a="del">Delete account</button></div><div class="acts" id="delRow" hidden><input id="acDel" aria-label="Type DELETE to confirm" placeholder="Type DELETE to confirm" autocomplete="off"><button class="red" data-a="delgo">Delete for ever</button></div></div></div>';
+      '<div class="acts"><button data-a="tour">Take the tour</button><button data-a="out">Sign out</button><button class="red" data-a="del">Delete account</button></div><div class="acts" id="delRow" hidden><input id="acDel" aria-label="Type DELETE to confirm" placeholder="Type DELETE to confirm" autocomplete="off"><button class="red" data-a="delgo">Delete for ever</button><button data-a="nodel">Cancel</button></div></div></div>';
   }
   const post=(u,body)=>api(u,{method:"POST",headers:H(),body:JSON.stringify(body)});
+  box.onkeydown=e=>{if(e.key==="Enter"&&e.target.dataset.nav)e.target.click()};
+  box.onchange=e=>{
+    const file=e.target.id==="picFile"&&e.target.files[0];if(!file)return;
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onerror=()=>toast("That file isn’t a picture we can read.");
+    img.onload=async()=>{
+      const cv=document.createElement("canvas"),z=Math.min(img.width,img.height);cv.width=cv.height=192;
+      cv.getContext("2d").drawImage(img,(img.width-z)/2,(img.height-z)/2,z,z,0,0,192,192);URL.revokeObjectURL(url);
+      try{await post("/api/memory",{pic:cv.toDataURL("image/jpeg",.82)});toast("Profile picture saved.");sync()}catch(x){toast("Couldn’t save the picture.")}
+    };
+    img.src=url;
+  };
   box.onclick=async e=>{
+    const nav=e.target.closest("[data-nav]");
+    if(nav){go(nav.dataset.nav);if(nav.dataset.nav==="brain")document.querySelector('[data-kt="list"]').click();return}
     const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a;
+    if(a==="pic")return $("picFile").click();
+    if(a==="tour")return relayTour();
+    if(a==="nodel"){$("delRow").hidden=true;$("acDel").value="";return}
     try{
       if(a==="plans"){root.classList.remove("paid");return}
       if(a==="edit"){go("chat");document.querySelector('.page[data-page="chat"]').classList.add("cfg");$("bizName").focus();return}
@@ -10251,6 +10270,93 @@ html.member .hcta,html.member #trialBtn,html.member .buy[data-go="pricing"],html
   new IntersectionObserver(e=>{bar.style.visibility=e[0].isIntersecting?"hidden":""}).observe($("acct"));
   const old=loadBilling;loadBilling=async function(){await old();await check()};
   check();
+})();
+</script>
+<style>
+#pfSave{width:100%;margin-top:12px}
+.ac[data-nav]{cursor:pointer}.ac[data-nav]:hover{border-color:#f3701e}.ac[data-nav] h3:after{content:" →";color:#f3701e}
+.hero-a .pic{position:relative;overflow:hidden;cursor:pointer;border:0;padding:0}.pic img{width:100%;height:100%;object-fit:cover}
+.pic small{position:absolute;inset:auto 0 0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:600;padding:3px}
+.ag-step{grid-column:1/-1;display:flex;gap:12px;align-items:center;margin:14px 0 2px;font:700 17px Inter,system-ui,sans-serif}
+.ag-step i{font-style:normal;width:30px;height:30px;flex:none;border-radius:50%;background:#f3701e;color:#17130f;display:grid;place-items:center}
+.ag-hint{grid-column:1/-1;margin:0;opacity:.65;font-size:13.5px;line-height:1.5}
+.ag-adv{grid-column:1/-1;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.ag-adv summary{cursor:pointer;font-weight:700}
+.ag-adv label{display:block;margin-top:12px}.ag-adv textarea{width:100%}
+.sw{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}.sw button{width:36px;height:36px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+#tour{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(10,10,12,.55)}
+#tour .tc{position:relative;overflow:hidden;width:min(720px,100%);max-height:80vh;overflow-y:auto;padding:36px;border-radius:26px;background:linear-gradient(105deg,#202227 62%,#2a2d34 62%);color:#f4e9dc;box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:Inter,system-ui,sans-serif;animation:up .4s ease-out}
+#tour .tc{background-image:linear-gradient(105deg,transparent 62%,rgba(255,255,255,.05) 62%)!important;padding-bottom:0;transition:background-color .6s}
+#tour .wheel{position:relative;height:112px;margin-top:22px;overflow:hidden}
+#tour .dial{position:absolute;left:50%;top:22px;width:460px;height:460px;margin-left:-230px;border-radius:50%;border:2px solid rgba(255,255,255,.22);transition:transform .7s cubic-bezier(.6,0,.2,1)}
+#tour .dial b{position:absolute;left:50%;top:-2px;width:110px;margin-left:-55px;height:232px;transform-origin:50% 232px;text-align:center;padding-top:20px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.4}
+#tour .dial b:before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:currentColor}
+#tour .dial b.on{opacity:1;color:#f3701e}
+@media(prefers-reduced-motion:reduce){#tour .dial,#tour .tc{transition:none}}
+#tour button.tx{position:absolute;right:10px;top:10px;z-index:2;border:0;padding:6px 10px;opacity:.7}
+#tour .ghostw{position:absolute;right:-8px;top:-14px;font-size:clamp(64px,13vw,128px);font-weight:900;letter-spacing:-.04em;color:rgba(255,255,255,.05);pointer-events:none;white-space:nowrap}
+#tour .ring3{position:absolute;right:48px;top:42px;width:84px;height:84px;border-radius:50%;border:11px solid #f3701e}
+#tour h2{position:relative;margin:0 110px 12px 0;font-size:clamp(28px,5vw,44px);line-height:1.1!important;color:inherit}
+#tour p{position:relative;margin:0 0 24px;max-width:460px;line-height:1.6;opacity:.8}
+#tour .tb{position:relative;display:flex;gap:10px;align-items:center}#tour .tb span{flex:1;opacity:.5;font-size:13px}
+#tour button{border:1px solid rgba(255,255,255,.25);background:none;color:inherit;border-radius:99px;padding:11px 20px;font-weight:700;cursor:pointer}#tour button.go{background:#f3701e;border-color:#f3701e;color:#17130f}
+</style>
+<script>
+(function(){
+  // Save button for "Your business"
+  const sv=document.createElement("button");sv.type="button";sv.id="pfSave";sv.className="buy";sv.textContent="Save details";
+  $("crm").parentNode.after(sv);
+  sv.onclick=async()=>{
+    if(!CODE)return toast("Sign in to save your details.");
+    sv.disabled=true;sv.textContent="Saving…";
+    try{await api("/api/memory",{method:"POST",headers:H(),body:JSON.stringify({profile:{bizName:$("bizName").value.trim(),bizDesc:$("bizDesc").value.trim(),lang:$("lang").value},crm:$("crm").value.trim()})});sv.textContent="Saved ✓";toast("Your details are saved.")}
+    catch(e){sv.textContent="Save details";toast((e&&e.error)||"Couldn’t save. Please try again.")}
+    sv.disabled=false;
+  };
+  ["bizName","bizDesc","lang","crm"].forEach(i=>$(i).addEventListener("input",()=>sv.textContent="Save details"));
+
+  // Friendlier customer agent setup
+  const wrap=id=>$(id).closest("label")||$(id).parentNode;
+  const name=(id,t)=>{const l=wrap(id),n=[...l.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(n)n.textContent=t};
+  const el=(tag,cls,html)=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
+  wrap("agName").before(el("div","ag-step","<i>1</i>Name and look"));
+  name("agName","Assistant’s name");name("agBiz","Your business name");name("agWelcome","First message customers see");name("agColor","Chat colour");
+  const sw=el("div","sw","");["#f3701e","#006cff","#0f766e","#7c3aed","#e11d48","#17130f"].forEach(c=>{const b=el("button","","");b.type="button";b.style.background=c;b.setAttribute("aria-label","Use colour "+c);b.onclick=()=>{$("agColor").value=c};sw.appendChild(b)});
+  wrap("agColor").after(sw);
+  wrap("agInstr").before(el("div","ag-step","<i>2</i>How should it behave?"),el("p","ag-hint","Write it as you would brief a new staff member. Put prices and services on the Knowledge page so they stay in one place."));
+  name("agInstr","Your instructions");$("agInstr").rows=6;$("agInstr").placeholder="For example: Be friendly and brief. Help customers book. Ask for their name and phone number.";
+  const adv=el("details","ag-adv","<summary>More options (not required)</summary>");
+  name("agProc","Steps to follow, one per line");name("agGuard","Things it must never do, one per line");
+  wrap("agProc").before(adv);adv.append(wrap("agProc"),wrap("agGuard"));
+  $("agSave").before(el("div","ag-step","<i>3</i>Save, then test it on the right"));
+
+  // Tour for new users
+  const STEPS=[["home","Welcome","Welcome to Relay","A quick look at what each page does. It takes under a minute."],
+    ["brain","Learn","Knowledge","Start here. Scan your website or add prices and FAQs. Your assistant answers from this."],
+    ["agent","Agent","Customer agent","Name your website chat, pick its colour, copy the code onto your site and reply to customers from the inbox."],
+    ["chat","Chat","Your assistant","Your own helper for writing replies, plans and posts. Press Save details so it knows your business."],
+    ["insights","Data","Insights","See how busy you are and which chats needed a person."],
+    ["pricing","You","Account","Your usage, plan, billing and profile picture. You can replay this tour here."]];
+  const TINT=["#24262c","#5a4a12","#1e2f66","#0f4a44","#4a2a5e","#6a2a14"];
+  window.relayTour=function(i){
+    i=i||0;let t=$("tour");
+    if(!t){
+      t=document.createElement("div");t.id="tour";t.setAttribute("role","dialog");t.setAttribute("aria-modal","true");
+      t.innerHTML='<div class="tc"><div class="ghostw"></div><div class="ring3"></div><button type="button" class="tx" data-t="close" aria-label="Close tour">✕</button><h2></h2><p></p><div class="tb"><span></span><button></button><button class="go" data-t="next"></button></div><div class="wheel" aria-hidden="true"><div class="dial">'+STEPS.map((s,n)=>'<b style="transform:rotate('+n*40+'deg)">'+s[1]+"</b>").join("")+"</div></div></div>";
+      document.body.appendChild(t);
+    }
+    const s=STEPS[i],q=x=>t.querySelector(x),last=i===STEPS.length-1,back=q(".tb button");go(s[0]);
+    q(".tc").style.backgroundColor=TINT[i];q(".ghostw").textContent=s[1];q("h2").textContent=s[2];q("p").textContent=s[3];
+    q(".tb span").textContent=(i+1)+" of "+STEPS.length;back.textContent=i?"Back":"Skip";back.dataset.t=i?"back":"skip";q('[data-t="next"]').textContent=last?"Finish":"Next";
+    q(".dial").style.transform="rotate("+(-40*i)+"deg)";t.querySelectorAll(".dial b").forEach((b,n)=>b.className=n===i?"on":"");
+    t.onclick=e=>{const a=e.target.dataset.t;if(!a)return;if(a==="back")return relayTour(i-1);if(a==="next"&&!last)return relayTour(i+1);try{localStorage.setItem("relay_tour","1")}catch(x){}t.remove()};
+  };
+  async function firstTime(){
+    let seen=1;try{seen=localStorage.getItem("relay_tour")}catch(e){}
+    if(seen||!CODE)return;
+    try{const me=await api("/api/oauth/me"),s=me.stats||{};if(!s.messages&&!s.knowledgeDocs&&!s.conversations)relayTour()}catch(e){}
+  }
+  const os=saveCode;saveCode=function(c){os(c);setTimeout(firstTime,600)};
+  firstTime();
 })();
 </script>
 </body></html>

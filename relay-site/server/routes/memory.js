@@ -16,9 +16,10 @@ module.exports = async (req, res) => {
       if (b.profile && JSON.stringify(b.profile).length < 4000) p.profile = b.profile;
       if ("crm" in b) p.crm = String(b.crm || "").slice(0, 300);
       if (b.onboarding) p.onboarding = b.onboarding;
+      if (typeof b.pic === "string" && b.pic.length < 60000 && /^(data:image\/jpeg;base64,[A-Za-z0-9+\/=]+)?$/.test(b.pic)) p.pic = b.pic;
       await jset("prof:" + c, p);
       return res.json({ ok: true });
     }
-    return res.json({ profile: p.profile || {}, history: p.history || [], crm: p.crm || "", onboarding: p.onboarding || {}, facts: await jget("facts:" + c, []) });
+    return res.json({ pic: p.pic || "", profile: p.profile || {}, history: p.history || [], crm: p.crm || "", onboarding: p.onboarding || {}, facts: await jget("facts:" + c, []) });
   } catch (e) { return res.status(500).json({ error: "Something went wrong." }); }
 };
