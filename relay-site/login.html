@@ -107,7 +107,7 @@ const MARK=(c,t)=>'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5" 
 
 const show=v=>["signin","confirm"].forEach(x=>$(x).classList.toggle("hide",x!==v));
 const err=m=>{$("err").textContent=m;$("err").classList.remove("hide")};
-const toProfile=()=>{location.href="profile.html"};
+const toProfile=()=>{location.href="index.html#pricing"};
 const api=(p,o={})=>fetch("/api/oauth/"+p,{...o,headers:{"x-relay-code":localStorage.getItem(K)||""}});
 async function buttons(){let list={};try{list=await (await fetch("/api/oauth/providers")).json()}catch(e){}
  const g=$("grid");for(const k of ["google","microsoft","github"]){const p=list[k]||{name:k[0].toUpperCase()+k.slice(1),enabled:false};

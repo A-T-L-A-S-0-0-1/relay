@@ -1,4 +1,4 @@
-// Runs once a day (see vercel.json). Sends trial reminders, charges when a trial ends or a month renews, and retries failures.
+// Runs once a day (see vercel.json). Asks the customer to confirm 3 days before the trial ends, then charges only confirmed accounts when the trial ends or a month renews, and retries failures.
 const { cmd } = require("../../lib/kv");
 const { PLANS } = require("../../lib/plans");
 const { verify, charge, addMonths, DAY } = require("../../lib/pay");
@@ -22,7 +22,11 @@ async function handle(code) {
       else if (now - (r.pendingAt || now) > 2 * DAY) await fail();
     }
     if (r.status === "trial" && !r.reminded && r.trialEnd > now && r.trialEnd - now <= 3 * DAY) { await mail(T.reminder(r, site, price)); r.reminded = true; }
-    if (now >= r.nextBill && !r.pendingTx && r.lastTry !== today) {
+    if (r.status === "trial" && now >= r.nextBill && !r.confirmed && !r.pendingTx) {
+      // The customer never confirmed, so we do NOT charge. The trial simply ends and they can pick it up again by confirming.
+      r.status = "ended"; r.active = false; r.awaiting = true;
+      await mail(T.paused(r, site, price));
+    } else if (now >= r.nextBill && !r.pendingTx && r.lastTry !== today) {
       r.lastTry = today;
       const ref = "rly_" + code.replace(/[^A-Z0-9]/g, "") + "_" + new Date(r.nextBill).toISOString().slice(0, 10) + (r.failed ? "-r" + r.failed : "");
       const c = await charge(r, price, ref);

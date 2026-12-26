@@ -87,13 +87,17 @@ let fails = 0; const ok = (c, msg) => { console.log((c ? "PASS " : "FAIL ") + ms
   const bk = "code:" + code, auth = { headers: {} };
   const edit = f => { const rec = JSON.parse(db.get(bk)); f(rec); db.set(bk, JSON.stringify(rec)); };
   const cron = async () => { const res = { status() { return this; }, json() { return this; }, end() {} }; await require("../server/routes/cron.js")({ headers: { authorization: "Bearer cron" } }, res); };
-  edit(x => { x.trialEnd = x.nextBill = Date.now() + 2 * 864e5; }); await cron(); ok(emails.some(e => /ends soon/i.test(e)) && calls.charge === 0, "reminder sent 3 days before, no charge yet");
-  edit(x => { x.trialEnd = x.nextBill = Date.now() - 1000; }); await cron(); let rec = JSON.parse(db.get(bk));
+  edit(x => { x.trialEnd = x.nextBill = Date.now() + 2 * 864e5; x.confirmed = false; }); await cron(); ok(emails.some(e => /ends soon/i.test(e)) && calls.charge === 0, "reminder sent 3 days before, no charge yet");
+  edit(x => { x.trialEnd = x.nextBill = Date.now() - 1000; x.confirmed = false; }); await cron(); let rec = JSON.parse(db.get(bk));
+  ok(calls.charge === 0 && rec.status === "ended" && rec.awaiting === true && emails.some(e => /no charge made/i.test(e)), "unconfirmed trial is NOT charged and is paused");
+  r = await call("chat.js", { code, body: { messages: [{ role: "user", content: "hi" }] } }); ok(r.status === 403, "a paused account cannot use the assistant until confirmed");
+  r = await call("billing.js", { code, body: { action: "confirm" } }); ok(r.body.ok, "customer can confirm after the trial ended");
+  edit(x => { x.nextBill = Date.now() - 1000; x.lastTry = ""; }); await cron(); rec = JSON.parse(db.get(bk));
   ok(calls.charge === 1 && rec.status === "active" && rec.nextBill > Date.now() + 25 * 864e5, "charged after trial and renewed a month ahead"); ok(emails.some(e => /Payment received/i.test(e)), "receipt email sent");
   await cron(); ok(calls.charge === 1, "second run does not double-charge");
   r = await call("billing.js", { code, body: { action: "cancel" } }); r = await call("billing.js", { method: "GET", code }); ok(r.body.status === "canceled" && r.body.until > Date.now(), "cancel keeps access until period end");
   r = await call("claim.js", { method: "GET", query: { transaction_id: "123458" } }); const code2 = r.body.code, bk2 = "code:" + code2;
-  chargeFails = true; for (let i = 0; i < 3; i++) { const rr = JSON.parse(db.get(bk2)); rr.trialEnd = rr.nextBill = Date.now() - 1000; rr.lastTry = ""; db.set(bk2, JSON.stringify(rr)); await cron(); }
+  chargeFails = true; for (let i = 0; i < 3; i++) { const rr = JSON.parse(db.get(bk2)); rr.trialEnd = rr.nextBill = Date.now() - 1000; rr.confirmed = true; rr.lastTry = ""; db.set(bk2, JSON.stringify(rr)); await cron(); }
   rec = JSON.parse(db.get(bk2)); ok(rec.status === "ended" && rec.active === false, "plan ends after 3 failed payments"); ok(emails.some(e => /couldn.t take/i.test(e)) && emails.some(e => /has ended/i.test(e)), "failure and ended emails sent");
   r = await call("account.js", { code, body: { confirm: "no" } }); ok(r.status === 400, "delete needs DELETE typed");
   r = await call("account.js", { code, body: { confirm: "DELETE" } }); ok(r.body.ok && !db.has(bk) && !db.has("kb:" + code) && !db.has("facts:" + code) && !(sets.get("accts") || new Set()).has(code), "account deleted: data, memory and billing removed");

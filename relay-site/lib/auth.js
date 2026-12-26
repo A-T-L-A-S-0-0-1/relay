@@ -30,6 +30,7 @@ exports.who = async (req, bodyCode) => {
   const rec = text ? JSON.parse(text) : null;
   // A saved tester account only works while RELAY_TEST_CODE is still set to that exact code, so deleting the variable switches it off.
   if (rec && rec.tester && !(tc && same(code, tc))) return { error: "That access code isn’t active. Check it, or pick a plan." };
+  if (rec && rec.awaiting && !rec.active && req.__allowPaused) return { code, rec };
   if (!rec || !rec.active) return { error: "That access code isn’t active. Check it, or pick a plan." };
   if (rec.until && Date.now() > rec.until) return { error: "Your plan has ended. Pick a plan to continue." };
   if (rec.exp && Date.now() > rec.exp) return { error: "Your free trial has ended. Pick a plan to keep going." };
