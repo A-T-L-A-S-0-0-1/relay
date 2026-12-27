@@ -80,7 +80,7 @@ module.exports = async (req, res) => {
       if (d) rest.unshift({ title: d.title, text: d.text.slice(0, 3000) });
     });
     if (ov) rest.unshift({ title: ov.title, text: ov.text });
-    const system = agentPrompt(cfg, rest) + "\n\nWhen asked what the business offers or does, answer from the KNOWLEDGE above, summarising the services you find there. Hand off only if the answer is truly not in it.";
+    const system = agentPrompt(cfg, rest) + "\n\nWhen asked what the business offers or does, answer from the KNOWLEDGE above, summarising the services you find there. You may and should share any link, email or phone number found in the KNOWLEDGE. Hand off only if the answer is truly not in it.";
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + process.env.GROQ_API_KEY, "content-type": "application/json" },
@@ -89,6 +89,16 @@ module.exports = async (req, res) => {
     const d = await r.json();
     if (!r.ok) throw new Error((d.error && d.error.message) || "api error");
     const o = splitTags((d.choices && d.choices[0].message.content) || "");
+    // Saved links are facts: if the customer asks for one, give it, even if the model held back.
+    const ld = docs.find(x => x.src === "links" || /links and contacts/i.test(x.title));
+    const lq = msgs.length ? String(msgs[msgs.length - 1].content).toLowerCase() : "";
+    if (ld && /link|url|upwork|fiverr|profile|portfolio|instagram|facebook|linkedin|tiktok|youtube|twitter|whatsapp|e-?mail|phone number/.test(lq)) {
+      const lines = ld.text.split("\n").filter(x => /(https?:\/\/|mailto:|tel:)/.test(x));
+      const words = lq.match(/upwork|fiverr|profile|portfolio|instagram|facebook|linkedin|tiktok|youtube|twitter|whatsapp|mail|phone/g) || [];
+      let hit = lines.filter(x => words.some(w => x.toLowerCase().includes(w === "phone" ? "tel:" : w)));
+      if (!words.length) hit = lines.slice(0, 5);
+      if (hit.length && !hit.some(x => o.text.includes(x.slice(x.search(/https?:|mailto:|tel:/))))) { o.text = "Here you go:\n" + hit.slice(0, 5).join("\n"); o.handoff = []; }
+    }
 
     if (!conv) { conv = { id: cid, at: Date.now(), contact: "", handoff: "", owner: [] }; inbox.unshift(conv); }
     conv.msgs = msgs.concat({ role: "assistant", content: o.text }).slice(-40);

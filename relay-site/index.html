@@ -10368,7 +10368,7 @@ html.member .hcta,html.member #trialBtn,html.member .buy[data-go="pricing"],html
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes ping{0%{box-shadow:0 0 0 0 rgba(243,112,30,.7)}100%{box-shadow:0 0 0 46px rgba(243,112,30,0)}}@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 #kbView{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,10,12,.6)}
 #kbView>div{display:flex;flex-direction:column;width:min(720px,100%);max-height:82vh;padding:24px;border-radius:24px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45);text-align:left}
-#kbView h3{margin:0 0 12px}#kbView pre{flex:1;min-height:0;overflow:auto;margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.6 Inter,system-ui,sans-serif}
+#kbView h3{margin:0 0 12px}#kbView input,#kbView textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:12px 14px;font:400 15px/1.6 Inter,system-ui,sans-serif;margin:0 0 10px}#kbView textarea{height:46vh;min-height:120px;resize:vertical}#kbView pre{flex:1;min-height:0;overflow:auto;margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.6 Inter,system-ui,sans-serif}
 @media(prefers-reduced-motion:reduce){#scanFx .rad:before,#scanFx .rad:after,#scanFx .bar i{animation:none}}
 </style>
 <script>
@@ -10385,11 +10385,15 @@ html.member .hcta,html.member #trialBtn,html.member .buy[data-go="pricing"],html
     try{
       const d=await api("/api/knowledge?id="+encodeURIComponent(v.dataset.view),{headers:H()});
       const m=document.createElement("div");m.id="kbView";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
-      m.innerHTML='<div><h3></h3><pre></pre><button type="button" class="buy">Close</button></div>';
-      m.querySelector("h3").textContent=d.title;m.querySelector("pre").textContent=d.text;
-      const shut=()=>{m.remove();document.removeEventListener("keydown",esc_);v.focus()},esc_=x=>{if(x.key==="Escape")shut()};
-      m.onclick=x=>{if(x.target===m||x.target.tagName==="BUTTON")shut()};document.addEventListener("keydown",esc_);
-      document.body.appendChild(m);m.querySelector("button").focus();
+      m.innerHTML='<div><h3>View and edit</h3><input aria-label="Title" maxlength="80"><textarea aria-label="Saved text"></textarea><p class="cap">Edited items are kept as you wrote them when you scan again.</p><span style="display:flex;gap:10px"><button type="button" class="buy" data-s="1">Save changes</button><button type="button" class="ghost" data-x="1">Close</button></span></div>';
+      const ti=m.querySelector("input"),tx=m.querySelector("textarea");ti.value=d.title;tx.value=d.text;
+      const shut=()=>{m.remove();document.removeEventListener("keydown",esc_)},esc_=x=>{if(x.key==="Escape")shut()};
+      m.onclick=async x=>{
+        if(x.target===m&&tx.value===d.text&&ti.value===d.title||x.target.dataset.x)return shut();
+        if(!x.target.dataset.s)return;
+        try{await api("/api/knowledge",{method:"PUT",headers:H(),body:JSON.stringify({id:v.dataset.view,title:ti.value,text:tx.value})});toast("Saved.");shut();renderBrain()}catch(y){toast((y&&y.error)||"Couldn’t save.")}
+      };document.addEventListener("keydown",esc_);
+      document.body.appendChild(m);tx.focus();
     }catch(x){toast((x&&x.error)||"Couldn’t open that document.")}
   });
 })();

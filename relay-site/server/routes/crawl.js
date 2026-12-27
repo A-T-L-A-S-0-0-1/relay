@@ -24,7 +24,7 @@ function outLinks(pages, base) {
   for (const html of pages) {
     for (const m of String(html).matchAll(/<a\b([^>]*?)href\s*=\s*["']([^"']+)["']([^>]*)>([\s\S]*?)<\/a>/gi)) {
       const url = m[2].replace(/&amp;/g, "&").trim();
-      if (!/^(https?:\/\/|mailto:|tel:)/i.test(url) || url === base || url.startsWith(base + "/") || /\/\/(www\.)?wix(studio)?\.com\/?($|\?|lpviral)/i.test(url)) continue;
+      if (!/^(https?:\/\/|mailto:|tel:)/i.test(url) || url === base || url.startsWith(base + "/") || /\/\/(www\.|support\.)?wix(studio)?\.com(\/|$|\?)|(instagram|facebook|twitter|x|tiktok|youtube|linkedin)\.com\/(company\/|user\/|@)?wix(studio|-com)?\/?($|\?)/i.test(url)) continue;
       const aria = ((m[1] + m[3]).match(/aria-label\s*=\s*["']([^"']+)["']/i) || [])[1];
       const label = (m[4].replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim() || aria || "Link").slice(0, 80);
       if (!found.has(url)) found.set(url, label);
@@ -79,18 +79,20 @@ module.exports = async (req, res) => {
     let docs = await jget("kb:" + a.code, []);
     // A second scan replaces what the first one saved, matched by page address or page title.
     const srcs = new Set(pages.map(p => norm(p.url))), titles = new Set(pages.map(p => (p.title || "").slice(0, 80)).filter(Boolean));
-    docs = docs.filter(d => !(d.src && (d.src === "overview" || d.src === "links" || srcs.has(norm(d.src)) || titles.has(d.title))));
+    docs = docs.filter(d => d.edited || !(d.src && (d.src === "overview" || d.src === "links" || srcs.has(norm(d.src)) || titles.has(d.title))));
+    // Anything you edited by hand is kept and not overwritten.
+    const kept = new Set(docs.filter(d => d.edited).flatMap(d => [d.src, d.title]));
     let added = 0, total = docs.reduce((s, d) => s + d.text.length, 0);
     for (const p of pages) {
       const t = p.text.slice(0, 6000);
-      if (t.length < 200 || docs.length >= 50 || total + t.length > 200000) continue;
+      if (kept.has(p.url) || kept.has((p.title || "").slice(0, 80)) || t.length < 200 || docs.length >= 50 || total + t.length > 200000) continue;
       docs.push({ id: crypto.randomBytes(4).toString("hex"), title: (p.title || new URL(p.url).pathname || "Home").slice(0, 80), text: t, src: p.url });
       total += t.length; added++;
     }
     const linkText = outLinks(raw, base);
     const summary = added ? await overview(pages) : "";
-    if (linkText) docs.unshift({ id: crypto.randomBytes(4).toString("hex"), title: "Links and contacts", text: linkText, src: "links" });
-    if (summary) docs.unshift({ id: crypto.randomBytes(4).toString("hex"), title: "Services overview", text: summary, src: "overview" });
+    if (linkText && !kept.has("links")) docs.unshift({ id: crypto.randomBytes(4).toString("hex"), title: "Links and contacts", text: linkText, src: "links" });
+    if (summary && !kept.has("overview")) docs.unshift({ id: crypto.randomBytes(4).toString("hex"), title: "Services overview", text: summary, src: "overview" });
     await jset("kb:" + a.code, docs);
     return res.json({ added, pages: pages.length, overview: !!summary });
   } catch (e) { return res.status(400).json({ error: String(e.message || "Couldn’t import that website.").slice(0, 160) }); }
