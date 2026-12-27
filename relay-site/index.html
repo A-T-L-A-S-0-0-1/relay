@@ -10478,4 +10478,70 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
   tick();setInterval(tick,55);
 })();
 </script>
+<style>
+.dk .arc{top:440px!important;background:radial-gradient(closest-side,#101014 80%,transparent)!important}
+.dk.prod .sub{max-width:760px!important}
+@media(max-width:700px){.dk .arc{top:520px!important}}
+#store{margin:40px 0 10px;text-align:left}
+.st-hero{padding:34px;border-radius:28px;color:#fff;background:radial-gradient(480px 240px at 90% -10%,#f3701e,transparent 70%),radial-gradient(380px 260px at 0 120%,#0f766e,transparent 70%),#14120f}
+.st-hero h3{margin:0 0 8px;font-size:clamp(24px,3.4vw,34px);line-height:1.15;color:#fff}.st-hero p{margin:0 0 20px;max-width:560px;opacity:.8;line-height:1.6}
+.st-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.st-row button{border:0;border-radius:99px;padding:13px 20px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;background:#f3701e;color:#17130f}
+.st-row button.alt{background:rgba(255,255,255,.14);color:#fff}
+.st-row span{padding:8px 13px;border-radius:99px;border:1px dashed rgba(255,255,255,.3);font-size:12.5px;opacity:.75}
+.st-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.st-c{padding:22px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);overflow-wrap:anywhere}
+.st-c.half{grid-column:span 2}.st-c.full{grid-column:1/-1}.st-c h4{margin:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.st-c b.big{display:block;font-size:clamp(22px,3vw,34px);line-height:1.1}
+.st-bar{margin:0 0 12px}.st-bar div{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:5px}.st-bar i{display:block;height:8px;border-radius:9px;background:linear-gradient(90deg,#f3701e,#ffb37a)}
+.st-c li{margin:0 0 10px;line-height:1.55}
+@media(max-width:760px){.st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.st-c.half{grid-column:1/-1}.st-hero{padding:24px}}
+</style>
+<script>
+(function(){
+  const page=document.querySelector('.page[data-page="insights"]');if(!page)return;
+  const box=document.createElement("div");box.id="store";
+  box.innerHTML='<div class="st-hero"><h3>Analyse your online store</h3><p>Export your orders as a CSV file from Shopify, Wix or WooCommerce and drop it here. It is read in your browser and never uploaded.</p><div class="st-row"><button type="button" id="stPick">Upload orders CSV</button><button type="button" class="alt" id="stDemo">See an example</button><span>Live store connection: not available yet</span></div><input type="file" id="stFile" accept=".csv,text/csv" hidden></div><div id="stOut" aria-live="polite"></div>';
+  page.appendChild(box);
+  function csv(t){
+    const rows=[];let row=[],c="",q=false;t=t.replace(/^\uFEFF/,"");
+    const d=(t.split("\n")[0].match(/;/g)||[]).length>(t.split("\n")[0].match(/,/g)||[]).length?";":",";
+    for(let i=0;i<t.length;i++){const x=t[i];
+      if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+      else if(x==='"')q=true;else if(x===d){row.push(c);c=""}else if(x==="\n"){row.push(c.replace(/\r$/,""));rows.push(row);row=[];c=""}else c+=x}
+    if(c||row.length){row.push(c);rows.push(row)}
+    return rows.filter(r=>r.some(v=>v.trim()));
+  }
+  function analyse(rows){
+    const h=rows[0].map(x=>x.trim().toLowerCase()),col=(...n)=>{for(const k of n){const i=h.indexOf(k);if(i>=0)return i}return -1};
+    const I=col("lineitem name","item name","product name","item","product"),Q=col("lineitem quantity","quantity","qty","quantity (- refund)"),P=col("lineitem price","item cost","price","item price"),O=col("name","order number","order id","order no.","order"),D=col("created at","order date","date created","date");
+    if(I<0||Q<0||P<0)throw new Error("I couldn’t find product, quantity and price columns. Use your store’s orders export.");
+    const num=v=>parseFloat(String(v||"").replace(/[^0-9.\-]/g,""))||0,items=new Map(),orders=new Map();let total=0,units=0,first=0,last=0;
+    rows.slice(1).forEach((r,n)=>{const name=(r[I]||"").trim(),q=num(r[Q]);if(!name||q<=0)return;const v=q*num(r[P]),id=(O>=0&&r[O])||("row"+n),t=D>=0?Date.parse(r[D]):NaN;
+      const it=items.get(name)||{q:0,v:0,last:0};it.q+=q;it.v+=v;if(t){it.last=Math.max(it.last,t);last=Math.max(last,t);first=first?Math.min(first,t):t}items.set(name,it);
+      if(!orders.has(id))orders.set(id,new Set());orders.get(id).add(name);total+=v;units+=q});
+    if(!items.size)throw new Error("No order lines found in that file.");
+    const pairs=new Map();orders.forEach(s=>{const a=[...s].sort();if(a.length>12)return;a.forEach((x,i)=>a.slice(i+1).forEach(y=>{const k=x+"\u0001"+y;pairs.set(k,(pairs.get(k)||0)+1)}))});
+    return {list:[...items].sort((a,b)=>b[1].v-a[1].v),orders:orders.size,total,units,first,last,pair:[...pairs].sort((a,b)=>b[1]-a[1])[0]};
+  }
+  function show(a,sample){
+    const f=n=>n.toLocaleString(undefined,{maximumFractionDigits:2}),top=a.list[0],tips=[];
+    tips.push("<b>Feature "+esc(top[0])+"</b> first on your homepage. It brings in "+Math.round(top[1].v/a.total*100)+"% of item sales.");
+    if(a.pair&&a.pair[1]>1){const p=a.pair[0].split("\u0001");tips.push("<b>Try a bundle:</b> "+esc(p[0])+" with "+esc(p[1])+". They were bought together "+a.pair[1]+" times.")}
+    const quiet=a.list.filter(x=>x[1].last&&a.last-x[1].last>30*864e5).slice(0,3);
+    if(quiet.length)tips.push("<b>Plan a promo</b> for "+quiet.map(x=>esc(x[0])).join(", ")+": no sales in the last 30 days of this file.");
+    else if(a.list.length>3)tips.push("<b>Test a small offer</b> on "+esc(a.list[a.list.length-1][0])+", your lowest seller by value.");
+    if(a.orders<30)tips.push("This is under 30 orders, so treat these ideas as hints, not conclusions.");
+    const card=(t,v)=>'<div class="st-c"><h4>'+t+'</h4><b class="big">'+v+"</b></div>";
+    $("stOut").innerHTML='<div class="st-grid">'+(sample?'<div class="st-c full"><b>Example data</b>, not from your store.</div>':"")+
+      card("Item sales",f(a.total))+card("Orders",f(a.orders))+card("Average order",f(a.total/a.orders))+card("Units sold",f(a.units))+
+      '<div class="st-c half"><h4>Best sellers</h4>'+a.list.slice(0,5).map(x=>'<div class="st-bar"><div><span>'+esc(x[0])+"</span><b>"+f(x[1].v)+'</b></div><i style="width:'+Math.max(3,x[1].v/(top[1].v||1)*100)+'%"></i></div>').join("")+"</div>"+
+      '<div class="st-c half"><h4>Suggested next steps</h4><ul>'+tips.map(t=>"<li>"+t+"</li>").join("")+"</ul></div></div>";
+  }
+  const run=(t,sample)=>{try{show(analyse(csv(t)),sample)}catch(e){toast(e.message)}};
+  $("stPick").onclick=()=>$("stFile").click();
+  $("stFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6)return toast("That file is over 5 MB. Export a shorter date range.");f.text().then(t=>run(t));e.target.value=""};
+  $("stDemo").onclick=()=>run("Order Number,Order Date,Item Name,Quantity,Item Cost\n1,2026-10-02,Silk scarf,1,18\n2,2026-11-20,Tote bag,2,25\n2,2026-11-20,Silk scarf,1,18\n3,2026-12-01,Tote bag,1,25\n3,2026-12-01,Silk scarf,1,18\n4,2026-12-15,Sun hat,1,22\n5,2026-12-20,Tote bag,3,25",true);
+})();
+</script>
 </body></html>
