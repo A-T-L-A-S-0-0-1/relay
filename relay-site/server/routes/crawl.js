@@ -18,6 +18,21 @@ async function overview(pages) {
     return r.ok ? String(d.choices[0].message.content || "").slice(0, 3000) : "";
   } catch (e) { return ""; }
 }
+// Outside links, email addresses and phone numbers, with the words shown on each link.
+function outLinks(pages, base) {
+  const found = new Map();
+  for (const html of pages) {
+    for (const m of String(html).matchAll(/<a\b([^>]*?)href\s*=\s*["']([^"']+)["']([^>]*)>([\s\S]*?)<\/a>/gi)) {
+      const url = m[2].replace(/&amp;/g, "&").trim();
+      if (!/^(https?:\/\/|mailto:|tel:)/i.test(url) || url === base || url.startsWith(base + "/") || /\/\/(www\.)?wix(studio)?\.com\/?($|\?|lpviral)/i.test(url)) continue;
+      const aria = ((m[1] + m[3]).match(/aria-label\s*=\s*["']([^"']+)["']/i) || [])[1];
+      const label = (m[4].replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim() || aria || "Link").slice(0, 80);
+      if (!found.has(url)) found.set(url, label);
+    }
+  }
+  return [...found].slice(0, 60).map(([url, label]) => label + ": " + url.slice(0, 300)).join("\n");
+}
+const norm = x => String(x || "").replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
@@ -50,19 +65,21 @@ module.exports = async (req, res) => {
       } catch (e) {}
     }
     links(home.body, home.url).forEach(push);
-    const pages = [{ url: home.url, ...text(home.body) }];
+    const pages = [{ url: home.url, ...text(home.body) }], raw = [home.body];
     while (queue.length && pages.length < MAX && Date.now() - t0 < 35000) {
       queue.sort((x, y) => WANT.test(y) - WANT.test(x));
       const batch = queue.splice(0, Math.min(6, MAX - pages.length));
       for (const p of await Promise.all(batch.map(x => get(x, { ms: 6000 }).catch(() => null)))) {
         if (!p) continue;
         pages.push({ url: p.url, ...text(p.body) });
+        raw.push(p.body);
         links(p.body, p.url).forEach(push);
       }
     }
     let docs = await jget("kb:" + a.code, []);
-    const srcs = new Set(pages.map(p => p.url));
-    docs = docs.filter(d => !srcs.has(d.src) && d.src !== "overview");
+    // A second scan replaces what the first one saved, matched by page address or page title.
+    const srcs = new Set(pages.map(p => norm(p.url))), titles = new Set(pages.map(p => (p.title || "").slice(0, 80)).filter(Boolean));
+    docs = docs.filter(d => !(d.src && (d.src === "overview" || d.src === "links" || srcs.has(norm(d.src)) || titles.has(d.title))));
     let added = 0, total = docs.reduce((s, d) => s + d.text.length, 0);
     for (const p of pages) {
       const t = p.text.slice(0, 6000);
@@ -70,7 +87,9 @@ module.exports = async (req, res) => {
       docs.push({ id: crypto.randomBytes(4).toString("hex"), title: (p.title || new URL(p.url).pathname || "Home").slice(0, 80), text: t, src: p.url });
       total += t.length; added++;
     }
+    const linkText = outLinks(raw, base);
     const summary = added ? await overview(pages) : "";
+    if (linkText) docs.unshift({ id: crypto.randomBytes(4).toString("hex"), title: "Links and contacts", text: linkText, src: "links" });
     if (summary) docs.unshift({ id: crypto.randomBytes(4).toString("hex"), title: "Services overview", text: summary, src: "overview" });
     await jset("kb:" + a.code, docs);
     return res.json({ added, pages: pages.length, overview: !!summary });

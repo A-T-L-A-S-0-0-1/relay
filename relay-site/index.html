@@ -1371,7 +1371,7 @@ function meta(bub,d){
 async function renderBrain(){
   $("brainGate").style.display=CODE?"none":"flex";if(!CODE)return;
   try{const k=await api("/api/knowledge"),m=await api("/api/memory");
-    $("kbList").innerHTML=(k.docs||[]).map(d=>'<div class="krow2"><span><b>'+esc(d.title)+"</b><small>"+d.chars+' characters</small></span><button class="ghost" data-kb="'+d.id+'">Delete</button></div>').join("")||'<p class="cap">No documents yet.</p>';
+    $("kbList").innerHTML=(k.docs||[]).map(d=>'<div class="krow2"><span><b>'+esc(d.title)+"</b><small>"+d.chars+' characters</small></span><span style="display:flex;gap:8px;flex:none"><button class="ghost" data-view="'+d.id+'">View</button><button class="ghost" data-kb="'+d.id+'">Delete</button></span></div>').join("")||'<p class="cap">No documents yet.</p>';
     $("factList").innerHTML=(m.facts||[]).map(f=>'<div class="krow2"><span>'+esc(f.t)+'</span><button class="ghost" data-fact="'+f.id+'">Forget</button></div>').join("")||'<p class="cap">Nothing remembered yet. Chat with Relay and it will save what matters.</p>';
   }catch(e){toast((e&&e.error)||"Couldn’t load.")}
 }
@@ -10357,6 +10357,41 @@ html.member .hcta,html.member #trialBtn,html.member .buy[data-go="pricing"],html
   }
   const os=saveCode;saveCode=function(c){os(c);setTimeout(firstTime,600)};
   firstTime();
+})();
+</script>
+<style>
+#scanFx{display:none;margin-top:20px;text-align:center}#scanFx.on{display:block}
+#scanFx .rad{width:120px;height:120px;margin:0 auto 14px;border-radius:50%;position:relative;border:1px solid var(--line);background:radial-gradient(circle,transparent 30%,var(--line) 31%,transparent 32%,transparent 62%,var(--line) 63%,transparent 64%)}
+#scanFx .rad:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(243,112,30,.65),transparent 90deg);animation:spin 1.3s linear infinite}
+#scanFx .rad:after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#f3701e;animation:ping 1.3s ease-out infinite}
+#scanFx .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px auto 0;max-width:320px}#scanFx .bar i{display:block;height:100%;width:40%;border-radius:9px;background:#f3701e;animation:slide 1.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes ping{0%{box-shadow:0 0 0 0 rgba(243,112,30,.7)}100%{box-shadow:0 0 0 46px rgba(243,112,30,0)}}@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+#kbView{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,10,12,.6)}
+#kbView>div{display:flex;flex-direction:column;width:min(720px,100%);max-height:82vh;padding:24px;border-radius:24px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45);text-align:left}
+#kbView h3{margin:0 0 12px}#kbView pre{flex:1;min-height:0;overflow:auto;margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.6 Inter,system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){#scanFx .rad:before,#scanFx .rad:after,#scanFx .bar i{animation:none}}
+</style>
+<script>
+(function(){
+  const note=$("crawlNote"),fx=document.createElement("div");fx.id="scanFx";fx.setAttribute("aria-hidden","true");
+  fx.innerHTML='<div class="rad"></div><b></b><div class="bar"><i></i></div>';note.after(fx);
+  const SAY=["Finding your pages…","Reading your services and prices…","Collecting your links…","Writing your overview…"];let timer=null;
+  new MutationObserver(()=>{
+    const on=/^Scanning/.test(note.textContent);fx.classList.toggle("on",on);$("crawlGo").disabled=on;clearInterval(timer);
+    if(on){let i=0;const b=fx.querySelector("b");b.textContent=SAY[0];timer=setInterval(()=>{b.textContent=SAY[i=Math.min(i+1,SAY.length-1)]},6000)}
+  }).observe(note,{childList:true,characterData:true,subtree:true});
+  document.addEventListener("click",async e=>{
+    const v=e.target.closest("[data-view]");if(!v)return;
+    try{
+      const d=await api("/api/knowledge?id="+encodeURIComponent(v.dataset.view),{headers:H()});
+      const m=document.createElement("div");m.id="kbView";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+      m.innerHTML='<div><h3></h3><pre></pre><button type="button" class="buy">Close</button></div>';
+      m.querySelector("h3").textContent=d.title;m.querySelector("pre").textContent=d.text;
+      const shut=()=>{m.remove();document.removeEventListener("keydown",esc_);v.focus()},esc_=x=>{if(x.key==="Escape")shut()};
+      m.onclick=x=>{if(x.target===m||x.target.tagName==="BUTTON")shut()};document.addEventListener("keydown",esc_);
+      document.body.appendChild(m);m.querySelector("button").focus();
+    }catch(x){toast((x&&x.error)||"Couldn’t open that document.")}
+  });
 })();
 </script>
 </body></html>

@@ -75,7 +75,7 @@ module.exports = async (req, res) => {
     const rest = found.filter(c => !ov || c.title !== ov.title);
     if (!rest.length) docs.filter(d => d !== ov).slice(0, 3).forEach(d => rest.push({ title: d.title, text: d.text.slice(0, 900) }));
     const asked = msgs.length ? String(msgs[msgs.length - 1].content) : "";
-    [[/t\s*&\s*c|terms/i, /t\s*&\s*c|terms/i], [/privacy/i, /privacy/i], [/refund|cancel/i, /refund|t\s*&\s*c|terms|faq/i], [/faq/i, /faq/i]].forEach(([q, title]) => {
+    [[/t\s*&\s*c|terms/i, /t\s*&\s*c|terms/i], [/privacy/i, /privacy/i], [/refund|cancel/i, /refund|t\s*&\s*c|terms|faq/i], [/faq/i, /faq/i], [/link|upwork|fiverr|portfolio|contact|email|e-mail|phone|whatsapp|social|instagram|hire|book/i, /links and contacts/i]].forEach(([q, title]) => {
       const d = q.test(asked) && docs.find(x => title.test(x.title));
       if (d) rest.unshift({ title: d.title, text: d.text.slice(0, 3000) });
     });
