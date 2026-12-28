@@ -1,6 +1,14 @@
 // Email via Resend (https://resend.com). Set RESEND_API_KEY and FROM_EMAIL (an address on a domain you verified there).
 const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 async function send(to, subject, html, opts = {}) {
+  if (process.env.BREVO_API_KEY) {   // works with a single verified Gmail sender, no domain needed
+    try {
+      const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": process.env.BREVO_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ sender: { name: "Relay", email: process.env.BREVO_FROM || "atlastecsupport@gmail.com" }, to: [{ email: to }], subject, htmlContent: html }) });
+      if (!r.ok) console.error("[mail] Brevo", r.status, await r.text());
+      return r.ok;
+    } catch (e) { console.error("[mail]", e); return false; }
+  }
   if (!process.env.RESEND_API_KEY) { console.log("[mail skipped, no RESEND_API_KEY]", to, subject); return false; }
   try {
     const body = { from: process.env.FROM_EMAIL || "Relay <onboarding@resend.dev>", to: [to], subject, html };
@@ -19,10 +27,11 @@ function page(h, lines, site, btn, href) {
 }
 const userMsgs = c => (c.msgs || []).filter(m => m.role === "user").map(m => m.content);
 const T = {
-  welcome: (r, code, site, price) => ["Your Relay trial has started", page("Welcome to Relay", ["Your access code is <b>" + esc(code) + "</b>. Keep it safe. You can also sign in with just your email.",
-    "Your free trial runs until <b>" + when(r.trialEnd) + "</b>. On that date your card ending <b>" + esc(r.last4 || "") + "</b> will be charged <b>$" + price + "</b> for the " + esc(r.plan) + " plan, then every month.",
-    "We’ll email you 3 days before. Cancel any time before then and you pay nothing."], site)],
-  reminder: (r, site, price) => ["Confirm your Relay plan, trial ends soon", page("Your trial ends on " + when(r.trialEnd), ["Your free trial ends on <b>" + when(r.trialEnd) + "</b>.", "<b>We will not charge you unless you confirm.</b> To continue on the " + esc(r.plan) + " plan for <b>$" + price + "/month</b> (card ending <b>" + esc(r.last4 || "") + "</b>), tap the button below and confirm.", "If you don’t confirm, your plan simply pauses on that date and nothing is charged."], site, "Confirm and continue")],
+  verify: (url) => ["Confirm your email to start Relay", page("One tap to start", ["Confirm this email address to start your 14-day free trial. No card needed.", "The link works for 24 hours. If you didn’t ask for this, ignore this email."], url, "Confirm and start")],
+  welcome: (r, code, site, price) => ["Your Relay trial has started", page("Welcome to Relay", ["Your access code is <b>" + esc(code) + "</b>. Keep it safe.",
+    "Your free trial runs until <b>" + when(r.trialEnd) + "</b>.",
+    "You are not charged unless you choose to continue at <b>$" + price + "/month</b>."], site)],
+  reminder: (r, site, price) => ["Confirm your Relay plan, trial ends soon", page("Your trial ends on " + when(r.trialEnd), ["Your free trial ends on <b>" + when(r.trialEnd) + "</b>.", "<b>We will not charge you unless you confirm.</b> To continue on the " + esc(r.plan) + " plan for <b>$" + price + "/month</b> " + (r.last4 ? "(card ending <b>" + esc(r.last4) + "</b>)" : "(you’ll add your card then)") + ", tap the button below and confirm.", "If you don’t confirm, your plan simply pauses on that date and nothing is charged."], site, "Confirm and continue")],
   paused: (r, site, price) => ["Your Relay trial has ended, no charge made", page("Your trial has ended", ["Your trial ended and we did not charge your card, because you didn’t confirm.", "Want to keep going? Open Relay and confirm the <b>$" + price + "/month</b> plan. Your knowledge and settings are kept."], site, "Continue with Relay")],
   charged: (r, site, price) => ["Payment received, thank you", page("Payment received", ["We charged <b>$" + price + "</b> to your card ending <b>" + esc(r.last4 || "") + "</b> for your " + esc(r.plan) + " plan.", "Your next payment is on <b>" + when(r.nextBill) + "</b>."], site)],
   failed: (r, site, price, n) => ["We couldn’t take your Relay payment", page("Payment didn’t go through", ["We tried to charge <b>$" + price + "</b> to your card ending <b>" + esc(r.last4 || "") + "</b> and it was declined (attempt " + n + " of 3).", "We’ll try again tomorrow. To avoid losing access, please make sure your card has funds, or contact us."], site)],
