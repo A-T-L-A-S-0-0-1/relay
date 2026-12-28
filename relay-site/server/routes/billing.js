@@ -17,6 +17,18 @@ module.exports = async (req, res) => {
     }
     if (req.method === "POST" && (req.body || {}).action === "confirm") {
       if (!["trial", "ended"].includes(r.status) || (r.status === "ended" && !r.awaiting)) return res.status(400).json({ error: "Nothing to confirm on this plan." });
+      if (!r.token) {
+        if (!process.env.FLW_SECRET_KEY) return res.status(503).json({ error: "Payment isn’t set up yet. Please check back soon." });
+        const ref = "rly_" + r.plan + "_" + require("crypto").randomBytes(6).toString("hex"), host = req.headers["x-forwarded-host"] || req.headers.host;
+        const amount = Number(process.env.VERIFY_AMOUNT || 1), currency = (process.env.CURRENCY || "USD").toUpperCase();
+        const f = await fetch("https://api.flutterwave.com/v3/payments", { method: "POST", headers: { Authorization: "Bearer " + process.env.FLW_SECRET_KEY, "content-type": "application/json" },
+          body: JSON.stringify({ tx_ref: ref, amount, currency, payment_options: "card", redirect_url: "https://" + host + "/", customer: { email: r.email },
+            customizations: { title: "Continue with Relay", description: "Card check of $" + amount + ", refunded. Then $" + PLANS[r.plan].price + " per month." } }) });
+        const d = await f.json();
+        if (!f.ok || !d.data || !d.data.link) return res.status(500).json({ error: "Couldn’t open payment. Please try again." });
+        await cmd("SET", "up:" + ref, key, "EX", 86400);
+        return res.json({ link: d.data.link });
+      }
       r.confirmed = true;
       if (r.status === "ended") { r.status = "trial"; r.active = true; r.awaiting = false; r.nextBill = Date.now() + 60000; r.until = r.nextBill + 3 * 864e5; }
       await cmd("SET", key, JSON.stringify(r));

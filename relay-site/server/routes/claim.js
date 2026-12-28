@@ -20,6 +20,19 @@ module.exports = async (req, res) => {
       if (!m || String(tx.currency).toUpperCase() !== CUR() || Number(tx.amount) !== CHECK()) return res.status(400).json({ error: "That payment doesn’t match a trial." });
       const token = tx.card && tx.card.token, email = String((tx.customer && tx.customer.email) || "").toLowerCase();
       if (!token || !email) { await refund(id); return res.status(500).json({ error: "We couldn’t save your card, so no trial was started. Your $" + CHECK() + " check is being refunded. Please try again." }); }
+      // A card-free trial adding its card: update that account instead of making a new one.
+      const acct = await cmd("GET", "up:" + tx.tx_ref);
+      if (acct) {
+        const rec = JSON.parse(await cmd("GET", acct) || "null");
+        if (!rec) { await refund(id); return res.status(404).json({ error: "Account not found. Your card check is being refunded." }); }
+        Object.assign(rec, { token, last4: (tx.card.last_4digits || "").slice(-4), confirmed: true, status: "trial", active: true, awaiting: false, nextBill: Math.max(rec.trialEnd, Date.now() + 60000) });
+        rec.until = rec.nextBill + 3 * 864e5; delete rec.cap;
+        await cmd("SET", acct, JSON.stringify(rec));
+        await cmd("SET", "trial:" + th(rec.email), acct.slice(5));
+        await cmd("SET", "ref:" + id, acct.slice(5), "EX", 2592000);
+        await refund(id);
+        return res.status(200).json({ code: acct.slice(5), plan: rec.plan, price: PLANS[rec.plan].price, trialEnd: rec.trialEnd });
+      }
       if (await cmd("GET", "trial:" + th(email))) { await refund(id); return res.status(409).json({ error: "This email has already used a free trial. Your card check is being refunded." }); }
       const host = req.headers["x-forwarded-host"] || req.headers.host;
       const made = await createAccount({ email, plan: m[1], token, last4: (tx.card.last_4digits || "").slice(-4), site: "https://" + host });

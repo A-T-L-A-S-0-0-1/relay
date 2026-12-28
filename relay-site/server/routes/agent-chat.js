@@ -67,7 +67,7 @@ module.exports = async (req, res) => {
     if (msgs.length === 1) {
       const ck = "conv:" + code + ":" + month, n = await cmd("INCR", ck);
       if (n === 1) await cmd("EXPIRE", ck, 3456000);
-      if (n > PLANS[rec.plan].conv) return res.status(429).json({ error: "This assistant is unavailable right now. Please contact the business directly." });
+      if (n > (rec.cap || PLANS[rec.plan].conv)) return res.status(429).json({ error: "This assistant is unavailable right now. Please contact the business directly." });
     }
     const docs = await jget("kb:" + code, []);
     const found = await retrieve(docs, msgs.filter(m => m.role === "user").slice(-2).map(m => m.content).join(" "));
