@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
     const code = a.code;
     let note = "", docs = [], facts = [];
     if (code) {
-      const limit = PLANS[a.rec.plan].conv, plan = PLANS[a.rec.plan];
+      const limit = a.rec.cap || PLANS[a.rec.plan].conv, plan = PLANS[a.rec.plan];
       const mKey = "msg:" + code + ":" + month;
       const mn = await cmd("INCR", mKey);
       if (mn === 1) await cmd("EXPIRE", mKey, 3456000);

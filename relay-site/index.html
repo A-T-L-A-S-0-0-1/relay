@@ -944,8 +944,8 @@ html::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 <button class="pillb" data-go="pricing">Pricing<i class="arr rur"></i></button></div>
 <div aria-hidden="true" class="ha-num"><b id="haNum">05</b><i></i><span id="haName">Gyms</span></div>
 <h1 class="h1v"><span>Answers your customers</span><span>while you’re busy.</span></h1>
-<div class="h2-copy ha-copy"><p>Teach it your prices, FAQs and policies. It answers customers on your website, hands off to you when it matters, and shows you what people ask.</p>
-<div class="cta"><button class="buy" id="trialBtn">Start free trial</button></div></div>
+<div class="h2-copy ha-copy"><p>Chat for your website that answers customers and flags the ones who need you.</p>
+<div class="cta"><button type="button" class="watch">Watch it answer a customer</button><button class="buy" id="trialBtn">Start free trial</button></div></div>
 <span aria-hidden="true" class="ha-sph"><span class="orb"></span></span>
 <div class="ha-objs">
 <div class="ha-b ha-u ha-b1" id="haB1">How much is a monthly membership?</div>
@@ -959,6 +959,8 @@ html::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 <button aria-label="See pricing" class="circ" data-go="pricing"><i class="arr rur"></i></button></div>
 <button aria-label="Show the Salons example" class="ha-peek" id="haPeek" style="--pk-bg: linear-gradient(180deg,#f68a3d,#f3701e); --pk-ink: #1a1a1a;" type="button"><em id="haPeekN">01</em><span id="haPeekT">Salons</span></button>
 </div>
+<section id="example" aria-label="Example chat"><div><h2>One customer, start to finish</h2><p>A question comes in on your website while you’re busy. Relay answers from your details, takes a contact and flags the chat for you. This is an example, not a real customer.</p><button type="button" class="replay">↻ Play again</button></div>
+<div class="exw"><div class="c">Hi, how much is a silk press?</div><div class="r">It starts at $40 and takes about 90 minutes.</div><div class="c">Can someone fit me in this Saturday?</div><div class="r">I’ll pass that to the team. Leave your phone or email and they’ll confirm a time.</div><div class="c">ada@example.com</div><div class="o">🔔 <b>Flagged for you:</b> wants a Saturday silk press. Contact saved. You reply and confirm.</div></div></section>
 <div class="edit"><div class="cut cut-l rv" style="transition-delay: 0ms;"><div aria-hidden="true" class="phone"><div class="pn"></div><div class="ps"><div class="sk w60"></div><div class="sk w90"></div><div class="sk w40"></div><div class="sk img"></div><div class="sk w80"></div><div class="sk w60"></div></div>
 <div class="pchat"><div class="pc-h">Maya · online</div><div class="ub c">Is the red dress in stock in size 12?</div><div class="ub a">Yes, size 12 is in stock. Delivery to Manchester takes 2 days.</div></div></div></div>
 <div class="edit-c rv" style="transition-delay: 70ms;"><i class="spark">✦</i><h2>If you can <em>describe it</em>, we can <em>answer it</em>.</h2><p class="sub">Your prices, hours and policies already exist. Relay turns them into instant answers for the customers who ask.</p><button class="buy dark" data-go="chat">Try the demo</button></div>
@@ -1073,7 +1075,7 @@ html::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 <div id="kbx"><div class="kbtabs" role="tablist"><button type="button" class="on" data-kt="scan">Scan website</button><button type="button" data-kt="add">Add text or file</button><button type="button" data-kt="list">Saved <b id="kbCount">0</b></button><button type="button" data-kt="mem">Memory</button></div><div class="tile kp on" data-kp="scan"><h3>Scan your whole website</h3><p class="cap">Relay reads up to 40 pages and writes a Services overview your agent uses to answer customers.</p><div class="crawl"><span class="rowx"><input id="crawlUrl" aria-label="Website address" placeholder="https://yourbusiness.com"/><button class="buy" id="crawlGo" type="button">Scan site</button></span><small class="cap" id="crawlNote" aria-live="polite"></small></div></div><div class="tile kp" data-kp="add"><h3>Add text or a file</h3><div class="kform"><label>Title<input id="kbTitle" placeholder="e.g. Prices and packages"/></label><label>Content<textarea id="kbText" placeholder="Paste your FAQs, price list, policies, opening hours…" rows="6"></textarea></label>
 <label class="drop" for="kbFile" id="kbDrop"><span class="ico" data-i="doc"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg></span><b>Drop a file here, or click to upload</b><small>.txt, .md or .csv</small></label><input accept=".txt,.md,.csv,text/*" hidden="" id="kbFile" type="file"/>
 <div class="krow"><span class="cap">Used for every answer, from the next message</span><button class="buy" id="kbAdd">Add to knowledge</button></div></div></div><div class="tile kp" data-kp="list"><h3>Added knowledge</h3><p class="cap">Everything your agent can answer from.</p><div class="klist" id="kbList"></div></div><div class="tile kp" data-kp="mem"><h3>Long-term memory</h3><p class="cap">Facts Relay chose to keep. Forget anything you don’t want remembered.</p><div class="klist" id="factList"></div></div></div></section>
-<section class="page" data-page="pricing"><section class="pricing" id="pricing">
+<section class="page" data-page="pricing"><button type="button" class="seeit">▶ See it answer a customer first</button><section class="pricing" id="pricing">
 <div class="eyebrow">PRICING</div><h2>Simple pricing that <em>grows</em> with you</h2>
 <p class="sub">Try any plan free for 14 days. No card needed, and you only pay if you choose to continue.</p>
 <div class="co-steps"><span><i>1</i>Enter your email</span><span><i>2</i>Confirm billing</span><span><i>3</i>Choose a plan</span></div>
@@ -1503,7 +1505,7 @@ if(!haReduced){
 $("railProfile").onclick=()=>$("profileBtn").click();$("railTheme").onclick=()=>$("themeBtn").click();
 const h2=$("hero2");if(!matchMedia("(prefers-reduced-motion:reduce)").matches)h2.addEventListener("pointermove",e=>{const r=h2.getBoundingClientRect();h2.style.setProperty("--px",((e.clientX-r.left)/r.width-.5).toFixed(2));h2.style.setProperty("--py",((e.clientY-r.top)/r.height-.5).toFixed(2))},{passive:true});
 if($("wave"))$("wave").innerHTML=Array.from({length:44},(_,i)=>'<i style="--h:'+(14+Math.round(Math.abs(Math.sin(i*.7))*66))+'%;animation-delay:'+(i*55)+'ms"></i>').join("");
-const FEATS=[["Website chat bubble with inbox",0],["Answers from your documents, with sources",0],["Import your website and files",0],["Hand-off to a person, with replies from the inbox",0],["Email alerts when a customer needs you",0],["Long-term memory",0],["Six assistant modes",0],["Insights dashboard",0],["Email sign-in",0],["Sensitive-data masking (card numbers, BVN, NIN)",0,1],["Weekly owner digest by email",0,1],["Priority email support",1],["WhatsApp Business channel",1,1],["Voice-note understanding (English, Pidgin, Yoruba, Hausa, Igbo)",1,1],["Order and delivery status lookup",1,1],["Instagram and Messenger DMs",1,1],["Self-improving answers: approve suggestions in one tap",1,1],["Saved-question test suite",1,1],["Lead capture and scoring",1,1],["Booking and appointments",1,1],["Remove the “Powered by Relay” badge",2],["Replies within 24 hours",2],["Onboarding call",2],["Payment links and invoices (Flutterwave, Paystack)",2,1],["Transfer-proof verification",2,1],["Refunds and returns with approval rules",2,1],["Audit log of every answer and action",2,1],["Team seats, roles and SSO",2,1],["SLA timers and working-hours routing",2,1],["Revenue report: sales your assistant influenced",2,1],["Contradiction checks across your documents",2,1]];
+const FEATS=[["Website chat bubble with inbox",0],["Answers from your documents, with sources",0],["Import your website and files",0],["Hand-off to a person, with replies from the inbox",0],["Email alerts when a customer needs you",0],["Long-term memory",0],["Six assistant modes",0],["Insights dashboard",0],["Email sign-in",0],["Sensitive-data masking (card numbers, BVN, NIN)",0,1],["Weekly owner digest by email",0,1],["Priority email support",1],["WhatsApp Business channel",1,1],["Voice-note understanding (English, Pidgin, Yoruba, Hausa, Igbo)",1,1],["Order and delivery status lookup",1,1],["Instagram and Messenger DMs",1,1],["Self-improving answers: approve suggestions in one tap",1,1],["Saved-question test suite",1,1],["Lead capture and scoring",1,1],["Booking and appointments",1,1],["Remove the “Powered by Relay” badge",2,1],["Replies within 24 hours",2],["Onboarding call",2],["Payment links and invoices (Flutterwave, Paystack)",2,1],["Transfer-proof verification",2,1],["Refunds and returns with approval rules",2,1],["Audit log of every answer and action",2,1],["Team seats, roles and SSO",2,1],["SLA timers and working-hours routing",2,1],["Revenue report: sales your assistant influenced",2,1],["Contradiction checks across your documents",2,1],["Team inbox with chat assignment",1,1],["Two-step sign-in",1,1],["Data retention and export controls",2,1],["Owner approval for sensitive replies",1,1],["CRM and help desk integrations",2,1]];
 function renderCmp(){
   const rows=[["Conversations per month",...PLANS.map(p=>p.conv.toLocaleString("en-US"))],["Support",...PLANS.map(p=>p.support||"Email")],...FEATS.map(f=>[f[0],...PLANS.map((p,i)=>i>=f[1]?(f[2]?"Soon":"✓"):"–")])];
   $("cmpw").innerHTML='<table class="cmp"><thead><tr><th></th>'+PLANS.map(p=>"<th>"+esc(p.name)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr><td>"+esc(r[0])+"</td>"+r.slice(1).map(c=>'<td class="'+(c==="Soon"?"cs":c==="–"?"cn":"")+'">'+(c==="Soon"?'<span class="sp">Soon</span>':esc(String(c)))+"</td>").join("")+"</tr>").join("")+'</tbody></table><p class="cap" style="margin-top:10px">Features marked <b>Soon</b> are planned and aren’t available yet. They’ll be part of the plan once released.</p>';
@@ -10581,6 +10583,44 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
     n.querySelector(".x").onclick=shut;n.querySelector(".go").onclick=()=>{shut();go("pricing");setTimeout(()=>{$("payEmail").scrollIntoView({block:"center"});$("payEmail").focus()},300)};
     document.body.appendChild(n);
   },8000);
+})();
+</script>
+<style>
+.cta .watch{border:0;border-radius:99px;padding:15px 24px;background:#f3701e;color:#17130f;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
+.ha .cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ha .cta #trialBtn{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.45)!important;box-shadow:none!important}
+html.member .watch,html.member .seeit{display:none!important}
+#example{margin:clamp(40px,6vw,80px) 0 0;padding:clamp(24px,5vw,56px);border-radius:30px;background:#101014;color:#f6f2ec;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;scroll-margin-top:90px}
+#example h2{margin:0 0 12px;font-size:clamp(26px,3.6vw,42px);line-height:1.12;color:inherit}#example p{margin:0 0 20px;opacity:.72;line-height:1.65}
+#example .replay{border:1px solid rgba(255,255,255,.28);background:none;color:inherit;border-radius:99px;padding:11px 18px;font-weight:700;cursor:pointer}
+.exw{min-height:390px;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:24px;background:#1a1b22;border:1px solid #33343f;font:14.5px/1.5 Inter,system-ui,sans-serif}
+.exw div{max-width:86%;padding:11px 15px;border-radius:18px;opacity:0;transform:translateY(10px);transition:.35s}
+.exw div.on{opacity:1;transform:none}.exw .c{align-self:flex-end;background:#f3701e;color:#17130f;border-bottom-right-radius:6px}.exw .r{align-self:flex-start;background:#2a2b35;border-bottom-left-radius:6px}
+.exw .o{align-self:stretch;max-width:100%;background:none;border:1px dashed #f3701e;font-size:13px}
+.seeit{display:block;margin:0 auto 18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:11px 18px;font-weight:700;cursor:pointer}
+#sample{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:14px 18px;border-radius:18px;border:1px solid var(--line);background:var(--surface);grid-column:1/-1}
+html.member #sample{display:none}#sample button{border:0;border-radius:99px;padding:10px 16px;background:#f3701e;color:#17130f;font-weight:700;cursor:pointer}
+@media(max-width:800px){#example{grid-template-columns:minmax(0,1fr)}.exw{min-height:430px}}
+@media(prefers-reduced-motion:reduce){.exw div{transition:none}}
+</style>
+<script>
+(function(){
+  const box=$("example");if(!box)return;
+  const msgs=[...box.querySelectorAll(".exw div")];let timers=[],played=false;
+  function play(){
+    played=true;timers.forEach(clearTimeout);msgs.forEach(m=>m.classList.remove("on"));
+    const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    timers=msgs.map((m,i)=>setTimeout(()=>m.classList.add("on"),still?0:400+i*1500));
+  }
+  box.querySelector(".replay").onclick=play;
+  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting&&!played){play();o.disconnect()}},{threshold:.35}).observe(box);
+  const see=()=>{go("home");setTimeout(()=>{box.scrollIntoView({behavior:"smooth"});play()},150)};
+  document.querySelectorAll(".watch,.seeit").forEach(b=>b.onclick=see);
+  const s=document.createElement("div");s.id="sample";s.innerHTML='<span><b>No setup needed.</b> Try Relay with a sample salon first.</span><button type="button">Try the sample</button>';
+  $("card").before(s);
+  s.querySelector("button").onclick=()=>{
+    if(!$("bizName").value.trim()&&!$("bizDesc").value.trim()){$("bizName").value="Sample Salon";$("bizDesc").value="A made-up hair salon. Silk press $40, about 90 minutes. Open Monday to Saturday, 9am to 6pm."}
+    $("input").value="How much is a silk press, and are you open on Saturday?";$("input").dispatchEvent(new Event("input",{bubbles:true}));$("send").disabled=false;$("send").click();
+  };
 })();
 </script>
 </body></html>
