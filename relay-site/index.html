@@ -10293,21 +10293,7 @@ html.member .hcta,html.member #trialBtn,html.member .buy[data-go="pricing"],html
 .ag-adv label{display:block;margin-top:12px}.ag-adv textarea{width:100%}
 .sw{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}.sw button{width:36px;height:36px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer}
 #tour{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(10,10,12,.55)}
-#tour .tc{position:relative;overflow:hidden;width:min(720px,100%);max-height:80vh;overflow-y:auto;padding:36px;border-radius:26px;background:linear-gradient(105deg,#202227 62%,#2a2d34 62%);color:#f4e9dc;box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:Inter,system-ui,sans-serif;animation:up .4s ease-out}
-#tour .tc{background-image:linear-gradient(105deg,transparent 62%,rgba(255,255,255,.05) 62%)!important;padding-bottom:0;transition:background-color .6s}
-#tour .wheel{position:relative;height:112px;margin-top:22px;overflow:hidden}
-#tour .dial{position:absolute;left:50%;top:22px;width:460px;height:460px;margin-left:-230px;border-radius:50%;border:2px solid rgba(255,255,255,.22);transition:transform .7s cubic-bezier(.6,0,.2,1)}
-#tour .dial b{position:absolute;left:50%;top:-2px;width:110px;margin-left:-55px;height:232px;transform-origin:50% 232px;text-align:center;padding-top:20px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.4}
-#tour .dial b:before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:currentColor}
-#tour .dial b.on{opacity:1;color:#f3701e}
 @media(prefers-reduced-motion:reduce){#tour .dial,#tour .tc{transition:none}}
-#tour button.tx{position:absolute;right:10px;top:10px;z-index:2;border:0;padding:6px 10px;opacity:.7}
-#tour .ghostw{position:absolute;right:-8px;top:-14px;font-size:clamp(64px,13vw,128px);font-weight:900;letter-spacing:-.04em;color:rgba(255,255,255,.05);pointer-events:none;white-space:nowrap}
-#tour .ring3{position:absolute;right:48px;top:42px;width:84px;height:84px;border-radius:50%;border:11px solid #f3701e}
-#tour h2{position:relative;margin:0 110px 12px 0;font-size:clamp(28px,5vw,44px);line-height:1.1!important;color:inherit}
-#tour p{position:relative;margin:0 0 24px;max-width:460px;line-height:1.6;opacity:.8}
-#tour .tb{position:relative;display:flex;gap:10px;align-items:center}#tour .tb span{flex:1;opacity:.5;font-size:13px}
-#tour button{border:1px solid rgba(255,255,255,.25);background:none;color:inherit;border-radius:99px;padding:11px 20px;font-weight:700;cursor:pointer}#tour button.go{background:#f3701e;border-color:#f3701e;color:#17130f}
 </style>
 <script>
 (function(){
@@ -10345,19 +10331,26 @@ html.member .hcta,html.member #trialBtn,html.member .buy[data-go="pricing"],html
     ["chat","Chat","Your assistant","Your own helper for writing replies, plans and posts. Press Save details so it knows your business."],
     ["insights","Data","Insights","See how busy you are and which chats needed a person."],
     ["pricing","You","Account","Your usage, plan, billing and profile picture. You can replay this tour here."]];
-  const TINT=["#24262c","#5a4a12","#1e2f66","#0f4a44","#4a2a5e","#6a2a14"];
+  const TINT=["#1d1f26","#4a3a0a","#172a63","#0b403a","#3e2056","#5e2210"],GLOW=["#f3701e","#ffc53d","#6f8dff","#2fd1b5","#c58bff","#ff7a52"];
+  const PTS=[["Your questions, answered","Leads flagged for you"],["Scan your website","View and edit what it saved"],["Pick a name and colour","Copy one line of code"],["Draft replies","Plan posts and offers"],["Busy days and tone","Store analysis"],["Usage and plan","Profile picture"]];
   window.relayTour=function(i){
     i=i||0;let t=$("tour");
     if(!t){
-      t=document.createElement("div");t.id="tour";t.setAttribute("role","dialog");t.setAttribute("aria-modal","true");
-      t.innerHTML='<div class="tc"><div class="ghostw"></div><div class="ring3"></div><button type="button" class="tx" data-t="close" aria-label="Close tour">✕</button><h2></h2><p></p><div class="tb"><span></span><button></button><button class="go" data-t="next"></button></div><div class="wheel" aria-hidden="true"><div class="dial">'+STEPS.map((s,n)=>'<b style="transform:rotate('+n*40+'deg)">'+s[1]+"</b>").join("")+"</div></div></div>";
+      t=document.createElement("div");t.id="tour";t.setAttribute("role","dialog");t.setAttribute("aria-modal","true");t.setAttribute("aria-label","Product tour");
+      t.innerHTML='<div class="wl"><button type="button" class="wl-x" data-t="close" aria-label="Close tour">✕</button><div class="wl-ghost"></div><div class="wl-ring"></div><div class="wl-copy" aria-live="polite"><small></small><h2></h2><p></p><ul></ul></div><div class="wl-btns"><button type="button" class="wl-b"></button><button type="button" class="wl-go" data-t="next"></button></div><div class="wl-wheel"><div class="wl-dial">'+STEPS.map((s,n)=>'<button type="button" data-n="'+n+'" style="transform:rotate('+n*36+'deg)"><span>'+s[1]+"</span></button>").join("")+"</div></div></div>";
       document.body.appendChild(t);
     }
-    const s=STEPS[i],q=x=>t.querySelector(x),last=i===STEPS.length-1,back=q(".tb button");go(s[0]);
-    q(".tc").style.backgroundColor=TINT[i];q(".ghostw").textContent=s[1];q("h2").textContent=s[2];q("p").textContent=s[3];
-    q(".tb span").textContent=(i+1)+" of "+STEPS.length;back.textContent=i?"Back":"Skip";back.dataset.t=i?"back":"skip";q('[data-t="next"]').textContent=last?"Finish":"Next";
-    q(".dial").style.transform="rotate("+(-40*i)+"deg)";t.querySelectorAll(".dial b").forEach((b,n)=>b.className=n===i?"on":"");
-    t.onclick=e=>{const a=e.target.dataset.t;if(!a)return;if(a==="back")return relayTour(i-1);if(a==="next"&&!last)return relayTour(i+1);try{localStorage.setItem("relay_tour","1")}catch(x){}t.remove()};
+    const s=STEPS[i],q=x=>t.querySelector(x),last=i===STEPS.length-1,back=q(".wl-b");go(s[0]);
+    t.style.setProperty("--bg2",TINT[i]);t.style.setProperty("--k",GLOW[i]);
+    q(".wl-ghost").textContent=s[1];q("small").textContent="Step "+(i+1)+" of "+STEPS.length;q("h2").textContent=s[2];q("p").textContent=s[3];
+    q("ul").innerHTML=PTS[i].map(x=>"<li>"+x+"</li>").join("");
+    const copy=q(".wl-copy");copy.style.animation="none";void copy.offsetWidth;copy.style.animation="";
+    back.textContent=i?"Back":"Skip";back.dataset.t=i?"back":"close";q(".wl-go").textContent=last?"Finish":"Next →";
+    q(".wl-dial").style.transform="rotate("+(-36*i)+"deg)";t.querySelectorAll("[data-n]").forEach((b,n)=>{b.classList.toggle("on",n===i);b.tabIndex=Math.abs(n-i)<2?0:-1});
+    const end=()=>{try{localStorage.setItem("relay_tour","1")}catch(x){}t.remove();document.removeEventListener("keydown",t._k)};
+    t.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.n)return relayTour(+b.dataset.n);const a=b.dataset.t;if(a==="back")return relayTour(i-1);if(a==="next"&&!last)return relayTour(i+1);end()};
+    document.removeEventListener("keydown",t._k);t._k=e=>{if(e.key==="Escape")end();if(e.key==="ArrowRight"&&!last)relayTour(i+1);if(e.key==="ArrowLeft"&&i)relayTour(i-1)};document.addEventListener("keydown",t._k);
+    q(".wl-go").focus({preventScroll:true});
   };
   async function firstTime(){
     let seen=1;try{seen=localStorage.getItem("relay_tour")}catch(e){}
@@ -10698,4 +10691,50 @@ html.member #sample{display:none}#sample button{border:0;border-radius:99px;padd
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta .buy,.cta .watch,.step,.fc{transition:none}}
 </style>
+<style>
+#tour{align-items:center!important;backdrop-filter:blur(3px)}
+.wl{position:relative;overflow:hidden auto;width:min(820px,100%);max-height:92vh;border-radius:32px;color:#f7efe4;background:radial-gradient(420px 300px at 90% 0,color-mix(in srgb,var(--k) 30%,transparent),transparent 70%),var(--bg2);border:1px solid rgba(255,255,255,.12);box-shadow:0 50px 110px -30px rgba(0,0,0,.7);font-family:Inter,system-ui,sans-serif;transition:background-color .6s;animation:wlin .4s ease-out}
+.wl:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 62%,rgba(255,255,255,.05) 62%);pointer-events:none}
+@keyframes wlin{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.wl-ghost{position:absolute;right:-10px;top:-18px;font-size:clamp(72px,16vw,160px);font-weight:900;letter-spacing:-.05em;color:rgba(255,255,255,.06);white-space:nowrap;pointer-events:none}
+.wl-ring{position:absolute;right:64px;top:86px;width:112px;height:112px;border-radius:50%;border:15px solid var(--k);box-shadow:0 0 60px -8px var(--k);transition:.6s}
+.wl-copy{position:relative;padding:44px 44px 0;max-width:540px;animation:wlin .45s ease-out}.wl-copy small{color:var(--k);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.wl-copy h2{margin:12px 0;font-size:clamp(30px,5vw,48px);line-height:1.1!important;color:inherit}.wl-copy p{margin:0;line-height:1.65;opacity:.8}
+.wl-copy ul{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}.wl-copy li{padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:600}
+.wl button{font-family:Inter,system-ui,sans-serif;color:inherit;cursor:pointer}
+.wl-btns{position:relative;display:flex;justify-content:flex-end;gap:10px;padding:26px 44px 0}.wl-b,.wl-go{border:1px solid rgba(255,255,255,.28);background:none;border-radius:99px;padding:13px 24px;font-weight:700}.wl .wl-go{background:var(--k);border-color:var(--k);color:#17130f}
+.wl-x{position:absolute;right:14px;top:14px;z-index:2;border:0;background:rgba(255,255,255,.1);border-radius:50%;width:36px;height:36px}
+.wl-wheel{position:relative;height:150px;margin-top:18px;overflow:hidden}
+.wl-dial{position:absolute;left:50%;top:34px;width:560px;height:560px;margin-left:-280px;border-radius:50%;border:2px solid rgba(255,255,255,.2);transition:transform .8s cubic-bezier(.65,0,.2,1)}
+.wl-dial button{position:absolute;left:50%;top:-9px;width:120px;height:287px;margin-left:-60px;transform-origin:50% 287px;border:0;background:none;padding:0;pointer-events:none}
+.wl-dial button:before{content:"";position:absolute;left:50%;top:2px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;opacity:.45;transition:.4s}
+.wl-dial span{position:absolute;left:0;right:0;top:28px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.45;pointer-events:auto}
+.wl-dial button.on:before{background:var(--k);opacity:1;box-shadow:0 0 0 8px color-mix(in srgb,var(--k) 30%,transparent)}.wl-dial button.on span{opacity:1;color:var(--k);font-size:15px}
+@media(max-width:700px){.wl-ring{width:40px;height:40px;border-width:7px;right:62px;top:20px}.wl-copy{padding:30px 22px 0}.wl-copy h2{margin-right:70px}.wl-btns{padding:22px 22px 0}.wl-wheel{height:112px}.wl-dial{width:400px;height:400px;margin-left:-200px}.wl-dial button{height:207px;transform-origin:50% 207px}}
+@media(prefers-reduced-motion:reduce){.wl,.wl-copy{animation:none}.wl-dial,.wl,.wl-ring{transition:none}}
+/* Homepage side menu for visitors: labelled links, so it reads like a website */
+#side{display:none}
+@media(min-width:1100px){
+  html.guest-home .wrap{grid-template-columns:168px minmax(0,1fr)!important}
+  html.guest-home .main{grid-column:2!important}
+  html.guest-home #side{display:flex;grid-column:1;grid-row:1/span 20;align-self:start;position:sticky;top:96px;flex-direction:column;gap:4px;margin:92px 14px 0 0}
+}
+#side button{display:flex;align-items:center;gap:11px;border:0;background:none;color:var(--ink);opacity:.62;border-radius:14px;padding:11px 12px;text-align:left;font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer;transition:.2s}
+#side button:hover{opacity:1;background:var(--surface)}#side button.on{opacity:1;background:var(--ink);color:var(--bg)}
+</style>
+<script>
+(function(){
+  const wrap=document.querySelector(".wrap");if(!wrap)return;
+  const items=[["⌂","Home",".ha"],["▶","See it work","#example"],["▤","Dashboard",".dk.prod"],["✦","Features",".dk.feat"],["①","How it works",".step"],["?","Questions","details"],["$","Pricing",null],["💬","Try the demo",0]];
+  const nav=document.createElement("nav");nav.id="side";nav.setAttribute("aria-label","Homepage sections");
+  const page=document.querySelector('.page[data-page="home"]');
+  const list=items.filter(x=>!x[2]||page.querySelector(x[2]));
+  nav.innerHTML=list.map(x=>'<button type="button"><span aria-hidden="true">'+x[0]+"</span>"+x[1]+"</button>").join("");
+  wrap.appendChild(nav);
+  const btns=[...nav.children];
+  btns.forEach((b,i)=>b.onclick=()=>{const q=list[i][2];if(q===null)return go("pricing");if(q===0)return go("chat");const el=page.querySelector(q);scrollTo({top:el.getBoundingClientRect().top+scrollY-90,behavior:"smooth"})});
+  const mark=()=>{let on=0;list.forEach((x,i)=>{if(x[2]){const el=page.querySelector(x[2]);if(el&&el.getBoundingClientRect().top<innerHeight*.4)on=i}});btns.forEach((b,i)=>b.classList.toggle("on",i===on))};
+  addEventListener("scroll",mark,{passive:true});mark();
+})();
+</script>
 </body></html>
