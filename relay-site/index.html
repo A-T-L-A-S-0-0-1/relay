@@ -959,10 +959,8 @@ html::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 <button aria-label="See pricing" class="circ" data-go="pricing"><i class="arr rur"></i></button></div>
 <button aria-label="Show the Salons example" class="ha-peek" id="haPeek" style="--pk-bg: linear-gradient(180deg,#f68a3d,#f3701e); --pk-ink: #1a1a1a;" type="button"><em id="haPeekN">01</em><span id="haPeekT">Salons</span></button>
 </div>
-<section id="example" aria-label="Example chats by business type">
-<div class="ex-top"><span class="ex-eye">Example chats, not real customers</span><h2>One customer, start to finish</h2><p>Relay answers on your website while you’re busy, takes a contact and flags the chat for you.</p><div class="ex-now"><b></b><span><i></i></span></div></div>
-<div class="ex-body"><div class="ex-win"><div class="ex-head"><span class="ex-av"></span><span><b></b><small>Online now</small></span><button type="button" class="ex-pause" aria-pressed="false">Pause</button></div><div class="exw"></div></div>
-<aside class="ex-lead"><small>Flagged for you</small><h3></h3><dl><dt>Wants</dt><dd class="w"></dd><dt>Contact</dt><dd class="ct"></dd><dt>Next step</dt><dd class="nx"></dd></dl></aside></div></section>
+<section id="example" aria-label="Example chat"><div><h2>One customer, start to finish</h2><p>A question comes in on your website while you’re busy. Relay answers from your details, takes a contact and flags the chat for you. This is an example, not a real customer.</p><button type="button" class="replay">↻ Play again</button></div>
+<div class="exw"><div class="c">Hi, how much is a silk press?</div><div class="r">It starts at $40 and takes about 90 minutes.</div><div class="c">Can someone fit me in this Saturday?</div><div class="r">I’ll pass that to the team. Leave your phone or email and they’ll confirm a time.</div><div class="c">ada@example.com</div><div class="o">🔔 <b>Flagged for you:</b> wants a Saturday silk press. Contact saved. You reply and confirm.</div></div></section>
 <div class="edit"><div class="cut cut-l rv" style="transition-delay: 0ms;"><div aria-hidden="true" class="phone"><div class="pn"></div><div class="ps"><div class="sk w60"></div><div class="sk w90"></div><div class="sk w40"></div><div class="sk img"></div><div class="sk w80"></div><div class="sk w60"></div></div>
 <div class="pchat"><div class="pc-h">Maya · online</div><div class="ub c">Is the red dress in stock in size 12?</div><div class="ub a">Yes, size 12 is in stock. Delivery to Manchester takes 2 days.</div></div></div></div>
 <div class="edit-c rv" style="transition-delay: 70ms;"><i class="spark">✦</i><h2>If you can <em>describe it</em>, we can <em>answer it</em>.</h2><p class="sub">Your prices, hours and policies already exist. Relay turns them into instant answers for the customers who ask.</p><button class="buy dark" data-go="chat">Try the demo</button></div>
@@ -10591,26 +10589,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .cta .watch{border:0;border-radius:99px;padding:15px 24px;background:#f3701e;color:#17130f;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 .ha .cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ha .cta #trialBtn{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.45)!important;box-shadow:none!important}
 html.member .watch,html.member .seeit{display:none!important}
-#example{--a:#f3701e;margin:clamp(40px,6vw,80px) 0 0;padding:clamp(20px,4.5vw,52px);border-radius:32px;background:radial-gradient(700px 380px at 85% 0,color-mix(in srgb,var(--a) 26%,transparent),transparent 70%),#0e0e12;color:#f7f4ef;scroll-margin-top:90px;transition:background .5s}
-.ex-top{text-align:center;max-width:720px;margin:0 auto 28px}.ex-eye{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--a);font-weight:700}
-#example h2{margin:10px 0 10px;font-size:clamp(28px,4vw,46px);line-height:1.12;color:inherit}#example p{margin:0 0 22px;opacity:.72;line-height:1.6}
-.ex-now b{display:block;font-size:15px;color:var(--a);margin-bottom:8px}.ex-now span{display:block;width:180px;height:4px;margin:0 auto;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.ex-now i{display:block;height:100%;width:0;background:var(--a);transition:width .2s linear}
-.exw .ty:after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:currentColor;animation:blink 1s steps(1) infinite}
-.ex-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.ex-tabs button{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:inherit;border-radius:99px;padding:11px 18px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
-.ex-tabs button.on{border-color:var(--a)}.ex-tabs button i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--a)}.ex-tabs button.on i{animation:exfill var(--d) linear forwards}
-@keyframes exfill{to{width:100%}}#example.held .ex-tabs i{animation-play-state:paused!important}
-.ex-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;max-width:1000px;margin:0 auto}
-.ex-win,.ex-lead{border-radius:26px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12)}
-.ex-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.1)}.ex-av{width:40px;height:40px;border-radius:14px;background:var(--a);color:#17130f;display:grid;place-items:center;font-weight:800}
-.ex-head b{display:block}.ex-head small{opacity:.6}.ex-pause{margin-left:auto;border:1px solid rgba(255,255,255,.2);background:none;color:inherit;border-radius:99px;padding:8px 14px;cursor:pointer}
-.exw{height:380px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:18px;font:14.5px/1.5 Inter,system-ui,sans-serif}
-.exw div{flex:none;max-width:86%;padding:11px 15px;border-radius:18px;animation:exin .35s ease-out}@keyframes exin{from{opacity:0;transform:translateY(12px)}}
-.exw .c{align-self:flex-end;background:var(--a);color:#17130f;border-bottom-right-radius:6px}.exw .r{align-self:flex-start;background:#262732;border-bottom-left-radius:6px}
-.exw .t i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#aaa;animation:exdot 1s infinite}.exw .t i:nth-child(2){animation-delay:.15s}.exw .t i:nth-child(3){animation-delay:.3s}@keyframes exdot{50%{transform:translateY(-5px)}}
-.ex-lead{padding:26px;opacity:.35;transform:translateY(10px);transition:.5s}.ex-lead.on{opacity:1;transform:none;border-color:var(--a)}
-.ex-lead small{color:var(--a);font-weight:700;letter-spacing:.12em;text-transform:uppercase}.ex-lead h3{margin:8px 0 18px;font-size:22px;color:inherit}.ex-lead dt{font-size:12px;opacity:.55;margin-top:14px}.ex-lead dd{margin:4px 0 0;font-weight:600;overflow-wrap:anywhere}
-@media(max-width:800px){.ex-body{grid-template-columns:minmax(0,1fr)}.exw{height:420px}.ex-tabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.ex-tabs button{flex:none}}
-@media(prefers-reduced-motion:reduce){.exw div{animation:none}.ex-tabs button.on i{animation:none;width:100%}}
+#example{margin:clamp(40px,6vw,80px) 0 0;padding:clamp(24px,5vw,56px);border-radius:30px;background:#101014;color:#f6f2ec;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;scroll-margin-top:90px}
+#example h2{margin:0 0 12px;font-size:clamp(26px,3.6vw,42px);line-height:1.12;color:inherit}#example p{margin:0 0 20px;opacity:.72;line-height:1.65}
+#example .replay{border:1px solid rgba(255,255,255,.28);background:none;color:inherit;border-radius:99px;padding:11px 18px;font-weight:700;cursor:pointer}
+.exw{min-height:390px;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:24px;background:#1a1b22;border:1px solid #33343f;font:14.5px/1.5 Inter,system-ui,sans-serif}
+.exw div{max-width:86%;padding:11px 15px;border-radius:18px;opacity:0;transform:translateY(10px);transition:.35s}
+.exw div.on{opacity:1;transform:none}.exw .c{align-self:flex-end;background:#f3701e;color:#17130f;border-bottom-right-radius:6px}.exw .r{align-self:flex-start;background:#2a2b35;border-bottom-left-radius:6px}
+.exw .o{align-self:stretch;max-width:100%;background:none;border:1px dashed #f3701e;font-size:13px}
 .seeit{display:block;margin:0 auto 18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:11px 18px;font-weight:700;cursor:pointer}
 #sample{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:14px 18px;border-radius:18px;border:1px solid var(--line);background:var(--surface);grid-column:1/-1}
 html.member #sample{display:none}#sample button{border:0;border-radius:99px;padding:10px 16px;background:#f3701e;color:#17130f;font-weight:700;cursor:pointer}
@@ -10620,40 +10605,14 @@ html.member #sample{display:none}#sample button{border:0;border-radius:99px;padd
 <script>
 (function(){
   const box=$("example");if(!box)return;
-  // [tab, colour, business, question, answer, follow-up, reply, contact, wants, next step]
-  const N=[
-   ["Salons","#f3701e","Sample Salon","Hi, how much is a silk press?","It starts at $40 and takes about 90 minutes.","Can someone fit me in this Saturday?","I’ll pass that to the team. Leave your phone or email and they’ll confirm a time.","ada@example.com","A silk press on Saturday","Reply and confirm a time"],
-   ["Restaurants","#8bd12f","Sample Kitchen","Do you have vegetarian options?","Yes, there are 6 vegetarian mains and a kids’ menu.","Can you seat 8 of us on Friday?","The team will check that for you. What’s the best number or email to reach you?","tunde@example.com","A table for 8 on Friday","Check space and reply"],
-   ["Clinics","#3ec8d6","Sample Clinic","What time do you open on Saturdays?","We’re open 9am to 2pm on Saturdays.","I need to move my appointment.","A team member will help with that. Please leave your phone or email.","kemi@example.com","To move an appointment","Call and agree a new time"],
-   ["Online shops","#a78bfa","Sample Store","How long does delivery take?","Orders usually arrive in 2 to 4 working days.","My parcel arrived damaged. Can I get a refund?","I’m sorry about that. A person will look at it. Where can they reach you?","sam@example.com","A refund for a damaged parcel","Review and decide on the refund"],
-   ["Gyms","#ff5c7a","Sample Gym","How much is a monthly membership?","It’s $30 a month with no joining fee.","Can I try a class first?","I’ll ask the team to set that up. Leave your phone or email.","zara@example.com","A trial class","Offer a class time"]];
-  const $q=x=>box.querySelector(x),win=$q(".exw"),lead=$q(".ex-lead"),pause=$q(".ex-pause"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let cur=0,held=false,seen=false,step=0,pos=0,wait=8,el=null,timer=null;
-  const bubble=c=>{const d=document.createElement("div");d.className=c;win.appendChild(d);return d};
-  function show(i){
-    cur=i;step=0;pos=0;wait=8;el=null;const n=N[i];box.style.setProperty("--a",n[1]);
-    win.textContent="";lead.classList.remove("on");$q(".ex-av").textContent=n[2].charAt(7);$q(".ex-head b").textContent=n[2];
-    $q(".ex-now b").textContent=n[0]+" · "+(i+1)+" of "+N.length;$q(".ex-now i").style.width="0";
-    $q(".ex-lead h3").textContent=n[2];$q(".ex-lead .w").textContent=n[8];$q(".ex-lead .ct").textContent=n[7];$q(".ex-lead .nx").textContent=n[9];
-    if(still){[3,4,5,6,7].forEach((k,x)=>bubble(x%2?"r":"c").textContent=n[k]);lead.classList.add("on");step=5}
+  const msgs=[...box.querySelectorAll(".exw div")];let timers=[],played=false;
+  function play(){
+    played=true;timers.forEach(clearTimeout);msgs.forEach(m=>m.classList.remove("on"));
+    const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    timers=msgs.map((m,i)=>setTimeout(()=>m.classList.add("on"),still?0:400+i*1500));
   }
-  // Messages 0, 2 and 4 are the customer typing; 1 and 3 are Relay, which shows its dots first.
-  function tick(){
-    if(!seen||held||still||document.hidden||!box.offsetParent)return;
-    if(wait>0){wait--;return}
-    const n=N[cur];
-    if(step>=5){if(!lead.classList.contains("on")){lead.classList.add("on");$q(".ex-now i").style.width="100%";wait=80;return}show((cur+1)%N.length);return}
-    const reply=step%2===1,text=n[3+step];
-    if(!el){el=bubble(reply?"r t":"c ty");if(reply){el.innerHTML="<i></i><i></i><i></i>";wait=14;return}}
-    if(reply&&el.classList.contains("t")){el.className="r ty";el.textContent=""}
-    pos+=reply?2:1;el.textContent=text.slice(0,pos);
-    if(pos>=text.length){el.classList.remove("ty");el=null;pos=0;step++;wait=9;$q(".ex-now i").style.width=step*18+"%"}
-  }
-  const hold=v=>{held=v;pause.textContent=v?"Play":"Pause";pause.setAttribute("aria-pressed",v)};
-  pause.onclick=()=>hold(!held);
-  const play=()=>{seen=true;hold(false);show(cur)};
-  new IntersectionObserver(e=>{seen=e[0].isIntersecting},{threshold:.25}).observe(box);
-  show(0);timer=setInterval(tick,45);
+  box.querySelector(".replay").onclick=play;
+  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting&&!played){play();o.disconnect()}},{threshold:.35}).observe(box);
   const see=()=>{go("home");setTimeout(()=>{box.scrollIntoView({behavior:"smooth"});play()},150)};
   document.querySelectorAll(".watch,.seeit").forEach(b=>b.onclick=see);
   const s=document.createElement("div");s.id="sample";s.innerHTML='<span><b>No setup needed.</b> Try Relay with a sample salon first.</span><button type="button">Try the sample</button>';
