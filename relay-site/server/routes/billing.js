@@ -38,6 +38,6 @@ module.exports = async (req, res) => {
       r.confirmed = false; await cmd("SET", key, JSON.stringify(r)); return res.json({ ok: true });
     }
     const p = PLANS[r.plan] || {};
-    return res.json({ status: r.status || "active", plan: r.plan, planName: p.name, price: p.price, trialEnd: r.trialEnd, confirmed: !!r.confirmed, awaiting: !!r.awaiting, nextBill: r.nextBill, until: r.until, last4: r.last4, email: r.email });
+    return res.json({ status: r.status || "active", plan: r.plan, planName: p.name, price: p.price, trialEnd: r.trialEnd, confirmed: !!r.confirmed, awaiting: !!r.awaiting, nextBill: r.nextBill, until: r.until, mail: !!(process.env.BREVO_API_KEY || process.env.RESEND_API_KEY), last4: r.last4, email: r.email });
   } catch (e) { return res.status(500).json({ error: "Something went wrong." }); }
 };
