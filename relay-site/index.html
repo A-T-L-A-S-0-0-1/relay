@@ -10505,7 +10505,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 (function(){
   const page=document.querySelector('.page[data-page="insights"]');if(!page)return;
   const box=document.createElement("div");box.id="store";
-  box.innerHTML='<div class="st-hero"><h3>Analyse your online store</h3><p>Export your orders as a CSV file from Shopify, Wix or WooCommerce and drop it here. It is read in your browser and never uploaded.</p><div class="st-row"><button type="button" id="stPick">Upload orders CSV</button><button type="button" class="alt" id="stDemo">See an example</button><span>Live store connection: not available yet</span></div><input type="file" id="stFile" accept=".csv,text/csv" hidden></div><div id="stOut" aria-live="polite"></div>';
+  box.innerHTML='<div class="st-hero"><h3>Analyse your online store</h3><p>Export your orders as a CSV file from Shopify, Wix or WooCommerce and drop it here. Uploaded files are read in your browser and stay on your device.</p><div class="st-row"><button type="button" id="stPick">Upload orders CSV</button><button type="button" class="alt" id="stDemo">See an example</button><span>Live store connection: not available yet</span></div><input type="file" id="stFile" accept=".csv,text/csv" hidden></div><div id="stOut" aria-live="polite"></div>';
   page.appendChild(box);
   window.relayCsv=csv;
   function csv(t){
@@ -10544,6 +10544,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
       '<div class="st-c half"><h4>Suggested next steps</h4><ul>'+tips.map(t=>"<li>"+t+"</li>").join("")+"</ul></div></div>";
   }
   const run=(t,sample)=>{try{const a=analyse(csv(t));show(a,sample);document.dispatchEvent(new CustomEvent("relay-orders",{detail:{list:a.list,sample}}))}catch(e){toast(e.message)}};
+  window.relayRun=run;
   $("stPick").onclick=()=>$("stFile").click();
   $("stFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6)return toast("That file is over 5 MB. Export a shorter date range.");f.text().then(t=>run(t));e.target.value=""};
   $("stDemo").onclick=()=>run("Order Number,Order Date,Item Name,Quantity,Item Cost\n1,2026-10-02,Silk scarf,1,18\n2,2026-11-20,Tote bag,2,25\n2,2026-11-20,Silk scarf,1,18\n3,2026-12-01,Tote bag,1,25\n3,2026-12-01,Silk scarf,1,18\n4,2026-12-15,Sun hat,1,22\n5,2026-12-20,Tote bag,3,25",true);
@@ -10831,6 +10832,7 @@ html.paid :is(.rail,.tabs,.tabbar) [data-go="pricing"]{display:none!important}
     const bad=new Set(checks.flatMap(c=>c[2])),score=Math.round((1-bad.size/all.length)*100);
     $("auOut").innerHTML='<div class="st-score">'+score+'%</div><small>of '+all.length+" products passed these checks</small>"+checks.map(c=>'<div class="st-issue"><div><b>'+c[0]+"</b><small>"+c[1]+(c[2].length?" "+c[2].slice(0,3).map(x=>esc(x.name)).join(", ")+(c[2].length>3?"…":""):"")+"</small></div><b>"+c[2].length+"</b></div>").join("");
   }
+  window.relayAudit=audit;
   $("auPick").onclick=()=>$("auFile").click();
   $("auFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6)return toast("That file is over 5 MB.");f.text().then(audit);e.target.value=""};
   // ---- star product, from the orders file
@@ -10855,6 +10857,36 @@ html.paid :is(.rail,.tabs,.tabbar) [data-go="pricing"]{display:none!important}
     const l=load();l.push(p);try{localStorage.setItem(KEY,JSON.stringify(l.slice(-30)))}catch(e){}$("prName").value="";$("prOff").value="";draw();
   };
   draw();
+})();
+</script>
+<style>#wxForm{margin-top:18px;max-width:520px}#wxForm[hidden],.st-row [hidden]{display:none}#wxForm input{width:100%;box-sizing:border-box;margin:0 0 10px;padding:13px 15px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:400 15px Inter,system-ui,sans-serif}#wxForm p{font-size:13px;margin:0 0 12px}#wxNote:not(:empty){margin:14px 0 0}</style>
+<script>
+(function(){
+  const row=document.querySelector("#store .st-row");if(!row)return;
+  row.querySelector("span").remove();
+  row.insertAdjacentHTML("beforeend",'<button type="button" id="wxOpen">Connect Wix store</button><button type="button" class="alt" id="wxSync" hidden>Refresh from Wix</button><button type="button" class="alt" id="wxOff" hidden>Disconnect</button>');
+  row.insertAdjacentHTML("afterend",'<div id="wxForm" hidden><p>Relay only reads products and order lines. Your key is stored encrypted, and you can disconnect at any time.</p><input id="wxKey" type="password" autocomplete="off" placeholder="Wix API key" aria-label="Wix API key"><input id="wxSite" autocomplete="off" placeholder="Wix site ID" aria-label="Wix site ID"><div class="st-row"><button type="button" id="wxGo">Connect</button></div></div><p id="wxNote" aria-live="polite"></p>');
+  const note=t=>$("wxNote").textContent=t;
+  const set=on=>{$("wxOpen").hidden=on;$("wxSync").hidden=$("wxOff").hidden=!on;if(on)$("wxForm").hidden=true};
+  async function sync(){
+    if(!CODE)return;
+    try{
+      const d=await api("/api/store",{headers:H()});set(!!d.connected);if(!d.connected)return;
+      relayAudit(d.products);if(d.orders)relayRun(d.orders);else $("stOut").innerHTML="";
+      note("Connected to Wix. "+(d.note||"Showing up to 100 products and your latest 100 orders."));
+    }catch(e){note((e&&e.error)||"Couldn’t reach your store.")}
+  }
+  $("wxOpen").onclick=()=>{if(!CODE){location.href="login.html";return}$("wxForm").hidden=!$("wxForm").hidden};
+  $("wxGo").onclick=async()=>{
+    note("Connecting…");$("wxGo").disabled=true;
+    try{await api("/api/store",{method:"POST",headers:H(),body:JSON.stringify({apiKey:$("wxKey").value,siteId:$("wxSite").value})});$("wxKey").value="";await sync()}
+    catch(e){note((e&&e.error)||"Couldn’t connect.")}
+    $("wxGo").disabled=false;
+  };
+  $("wxSync").onclick=()=>{note("Reading your store…");sync()};
+  $("wxOff").onclick=async()=>{try{await api("/api/store",{method:"DELETE",headers:H()});set(false);note("Disconnected.");$("stOut").innerHTML=$("auOut").innerHTML="";$("stStar").hidden=true}catch(e){note("Couldn’t disconnect. Please try again.")}};
+  let done=false;const old=show;show=function(n){old(n);if(n==="insights"&&!done){done=true;sync()}};
+  if(location.hash==="#insights"){done=true;sync()}
 })();
 </script>
 </body></html>

@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
     const raw = c && (await cmd("GET", "code:" + c));
     if (!raw) return res.status(403).json({ error: "Enter your access code first." });
     if ((req.body || {}).confirm !== "DELETE") return res.status(400).json({ error: "Type DELETE to confirm." });
-    const r = JSON.parse(raw), cfg = JSON.parse((await cmd("GET", "agentcfg:" + c)) || "{}"), keys = ["code:" + c, "kb:" + c, "facts:" + c, "prof:" + c, "inbox:" + c, "agentcfg:" + c];
+    const r = JSON.parse(raw), cfg = JSON.parse((await cmd("GET", "agentcfg:" + c)) || "{}"), keys = ["code:" + c, "kb:" + c, "facts:" + c, "prof:" + c, "inbox:" + c, "agentcfg:" + c, "store:" + c];
     if (cfg.id) keys.push("agent:" + cfg.id);
     if (r.email) keys.push("payemail:" + String(r.email).toLowerCase());
     for (let i = 0; i < 31; i++) keys.push("stat:" + c + ":" + new Date(Date.now() - i * 864e5).toISOString().slice(0, 10));

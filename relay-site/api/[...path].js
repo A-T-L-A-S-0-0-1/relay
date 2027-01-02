@@ -27,6 +27,7 @@ const routes = {
   "agent-chat": safe("agent-chat", () => require("../server/routes/agent-chat")),
   billing: safe("billing", () => require("../server/routes/billing")),
   chat: safe("chat", () => require("../server/routes/chat")),
+  store: safe("store", () => require("../server/routes/store")),
   checkout: safe("checkout", () => require("../server/routes/checkout")),
   claim: safe("claim", () => require("../server/routes/claim")),
   crawl: safe("crawl", () => require("../server/routes/crawl")),
