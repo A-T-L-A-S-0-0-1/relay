@@ -10331,26 +10331,29 @@ html.member .hcta,html.member #trialBtn,html.member .buy[data-go="pricing"],html
     ["chat","Chat","Your assistant","Your own helper for writing replies, plans and posts. Press Save details so it knows your business."],
     ["insights","Data","Insights","See how busy you are and which chats needed a person."],
     ["pricing","You","Account","Your usage, plan, billing and profile picture. You can replay this tour here."]];
-  const TINT=["#1d1f26","#4a3a0a","#172a63","#0b403a","#3e2056","#5e2210"],GLOW=["#f3701e","#ffc53d","#6f8dff","#2fd1b5","#c58bff","#ff7a52"];
-  const PTS=[["Your questions, answered","Leads flagged for you"],["Scan your website","View and edit what it saved"],["Pick a name and colour","Copy one line of code"],["Draft replies","Plan posts and offers"],["Busy days and tone","Store analysis"],["Usage and plan","Profile picture"]];
+  const HUE=["#f3701e","#f5b82e","#5b8cff","#1fc7a8","#a879ff","#ff6f61"];
+  const PTS=[["Answers from your own details","Flags the chats that need you","Works on your website"],["Scan your whole website","View and edit what it saved","Add prices and FAQs"],["Name it and pick a colour","Copy one line of code","Reply from one inbox"],["Draft customer replies","Write posts and FAQs","Speak or type"],["See your busy days","Read customer tone","Analyse store orders"],["Usage and plan","Profile picture","Every feature at a glance"]];
   window.relayTour=function(i){
     i=i||0;let t=$("tour");
+    const P=["M3 11l9-8 9 8M5 10v10h14V10","M12 3c4 0 8 1 8 3s-4 3-8 3-8-1-8-3 4-3 8-3zM4 6v12c0 2 4 3 8 3s8-1 8-3V6M4 12c0 2 4 3 8 3s8-1 8-3","M4 5h16v11H4zM8 20h8M8 9h8M8 12h5","M4 5h16v12H9l-5 4z","M5 20V11M12 20V4M19 20v-6","M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6"];
+    const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+P[n]+'"/></svg>';
     if(!t){
       t=document.createElement("div");t.id="tour";t.setAttribute("role","dialog");t.setAttribute("aria-modal","true");t.setAttribute("aria-label","Product tour");
-      t.innerHTML='<div class="wl"><button type="button" class="wl-x" data-t="close" aria-label="Close tour">✕</button><div class="wl-ghost"></div><div class="wl-ring"></div><div class="wl-copy" aria-live="polite"><small></small><h2></h2><p></p><ul></ul></div><div class="wl-btns"><button type="button" class="wl-b"></button><button type="button" class="wl-go" data-t="next"></button></div><div class="wl-wheel"><div class="wl-dial">'+STEPS.map((s,n)=>'<button type="button" data-n="'+n+'" style="transform:rotate('+n*36+'deg)"><span>'+s[1]+"</span></button>").join("")+"</div></div></div>";
+      t.innerHTML='<div class="ob"><button type="button" class="ob-x" data-t="close" aria-label="Close tour">✕</button><div class="ob-copy" aria-live="polite"><small></small><h2></h2><p></p><ul></ul><div class="ob-btns"><button type="button" class="ob-b"></button><button type="button" class="ob-go" data-t="next"></button></div></div><div class="ob-stage"><div class="ob-orbit"><div class="ob-dial">'+STEPS.map((x,n)=>'<button type="button" data-n="'+n+'" aria-label="'+x[2]+'" style="--a:'+n*60+'deg"><span>'+icon(n)+"</span></button>").join("")+'</div><div class="ob-core"><span></span><b></b></div></div></div></div>';
       document.body.appendChild(t);
     }
-    const s=STEPS[i],q=x=>t.querySelector(x),last=i===STEPS.length-1,back=q(".wl-b");go(s[0]);
-    t.style.setProperty("--bg2",TINT[i]);t.style.setProperty("--k",GLOW[i]);
-    q(".wl-ghost").textContent=s[1];q("small").textContent="Step "+(i+1)+" of "+STEPS.length;q("h2").textContent=s[2];q("p").textContent=s[3];
+    const s=STEPS[i],q=x=>t.querySelector(x),last=i===STEPS.length-1,back=q(".ob-b");go(s[0]);
+    t.style.setProperty("--k",HUE[i]);t.style.setProperty("--turn",(-60*i)+"deg");
+    q("small").textContent=(i+1)+" / "+STEPS.length;q("h2").textContent=s[2];q("p").textContent=s[3];
     q("ul").innerHTML=PTS[i].map(x=>"<li>"+x+"</li>").join("");
-    const copy=q(".wl-copy");copy.style.animation="none";void copy.offsetWidth;copy.style.animation="";
-    back.textContent=i?"Back":"Skip";back.dataset.t=i?"back":"close";q(".wl-go").textContent=last?"Finish":"Next →";
-    q(".wl-dial").style.transform="rotate("+(-36*i)+"deg)";t.querySelectorAll("[data-n]").forEach((b,n)=>{b.classList.toggle("on",n===i);b.tabIndex=Math.abs(n-i)<2?0:-1});
+    q(".ob-core span").innerHTML=icon(i);q(".ob-core b").textContent=s[1];
+    const c=q(".ob-copy");c.style.animation="none";void c.offsetWidth;c.style.animation="";
+    back.textContent=i?"Back":"Skip";back.dataset.t=i?"back":"close";q(".ob-go").textContent=last?"Get started":"Continue";
+    t.querySelectorAll("[data-n]").forEach((b,n)=>b.classList.toggle("on",n===i));
     const end=()=>{try{localStorage.setItem("relay_tour","1")}catch(x){}t.remove();document.removeEventListener("keydown",t._k)};
     t.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.n)return relayTour(+b.dataset.n);const a=b.dataset.t;if(a==="back")return relayTour(i-1);if(a==="next"&&!last)return relayTour(i+1);end()};
     document.removeEventListener("keydown",t._k);t._k=e=>{if(e.key==="Escape")end();if(e.key==="ArrowRight"&&!last)relayTour(i+1);if(e.key==="ArrowLeft"&&i)relayTour(i-1)};document.addEventListener("keydown",t._k);
-    q(".wl-go").focus({preventScroll:true});
+    q(".ob-go").focus({preventScroll:true});
   };
   async function firstTime(){
     let seen=1;try{seen=localStorage.getItem("relay_tour")}catch(e){}
@@ -10693,25 +10696,21 @@ html{scroll-behavior:smooth}
 </style>
 <style>
 #tour{align-items:center!important;backdrop-filter:blur(3px)}
-.wl{position:relative;overflow:hidden auto;width:min(820px,100%);max-height:92vh;border-radius:32px;color:#f7efe4;background:radial-gradient(420px 300px at 90% 0,color-mix(in srgb,var(--k) 30%,transparent),transparent 70%),var(--bg2);border:1px solid rgba(255,255,255,.12);box-shadow:0 50px 110px -30px rgba(0,0,0,.7);font-family:Inter,system-ui,sans-serif;transition:background-color .6s;animation:wlin .4s ease-out}
-.wl:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 62%,rgba(255,255,255,.05) 62%);pointer-events:none}
-@keyframes wlin{from{opacity:0;transform:translateY(18px) scale(.98)}}
-.wl-ghost{position:absolute;right:-10px;top:-18px;font-size:clamp(72px,16vw,160px);font-weight:900;letter-spacing:-.05em;color:rgba(255,255,255,.06);white-space:nowrap;pointer-events:none}
-.wl-ring{position:absolute;right:64px;top:86px;width:112px;height:112px;border-radius:50%;border:15px solid var(--k);box-shadow:0 0 60px -8px var(--k);transition:.6s}
-.wl-copy{position:relative;padding:44px 44px 0;max-width:540px;animation:wlin .45s ease-out}.wl-copy small{color:var(--k);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
-.wl-copy h2{margin:12px 0;font-size:clamp(30px,5vw,48px);line-height:1.1!important;color:inherit}.wl-copy p{margin:0;line-height:1.65;opacity:.8}
-.wl-copy ul{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}.wl-copy li{padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:600}
-.wl button{font-family:Inter,system-ui,sans-serif;color:inherit;cursor:pointer}
-.wl-btns{position:relative;display:flex;justify-content:flex-end;gap:10px;padding:26px 44px 0}.wl-b,.wl-go{border:1px solid rgba(255,255,255,.28);background:none;border-radius:99px;padding:13px 24px;font-weight:700}.wl .wl-go{background:var(--k);border-color:var(--k);color:#17130f}
-.wl-x{position:absolute;right:14px;top:14px;z-index:2;border:0;background:rgba(255,255,255,.1);border-radius:50%;width:36px;height:36px}
-.wl-wheel{position:relative;height:150px;margin-top:18px;overflow:hidden}
-.wl-dial{position:absolute;left:50%;top:34px;width:560px;height:560px;margin-left:-280px;border-radius:50%;border:2px solid rgba(255,255,255,.2);transition:transform .8s cubic-bezier(.65,0,.2,1)}
-.wl-dial button{position:absolute;left:50%;top:-9px;width:120px;height:287px;margin-left:-60px;transform-origin:50% 287px;border:0;background:none;padding:0;pointer-events:none}
-.wl-dial button:before{content:"";position:absolute;left:50%;top:2px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;opacity:.45;transition:.4s}
-.wl-dial span{position:absolute;left:0;right:0;top:28px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.45;pointer-events:auto}
-.wl-dial button.on:before{background:var(--k);opacity:1;box-shadow:0 0 0 8px color-mix(in srgb,var(--k) 30%,transparent)}.wl-dial button.on span{opacity:1;color:var(--k);font-size:15px}
-@media(max-width:700px){.wl-ring{width:40px;height:40px;border-width:7px;right:62px;top:20px}.wl-copy{padding:30px 22px 0}.wl-copy h2{margin-right:70px}.wl-btns{padding:22px 22px 0}.wl-wheel{height:112px}.wl-dial{width:400px;height:400px;margin-left:-200px}.wl-dial button{height:207px;transform-origin:50% 207px}}
-@media(prefers-reduced-motion:reduce){.wl,.wl-copy{animation:none}.wl-dial,.wl,.wl-ring{transition:none}}
+.ob{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);width:min(940px,100%);max-height:92vh;overflow:hidden auto;border-radius:32px;background:#0f1014;color:#f6f4f0;border:1px solid rgba(255,255,255,.1);box-shadow:0 60px 120px -30px rgba(0,0,0,.75);font-family:Inter,system-ui,sans-serif;animation:obin .4s ease-out}
+@keyframes obin{from{opacity:0;transform:translateY(14px)}}
+.ob button{font-family:inherit;cursor:pointer}.ob-x{position:absolute;right:16px;top:16px;z-index:3;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.09);color:#fff}
+.ob-copy{display:flex;flex-direction:column;padding:48px 20px 40px 48px;animation:obin .45s ease-out}.ob-copy small{color:var(--k);font-weight:700;letter-spacing:.18em;font-size:12px}
+.ob-copy h2{margin:16px 0 14px;font-size:clamp(30px,4.2vw,44px);line-height:1.12!important;color:inherit}.ob-copy p{margin:0;line-height:1.7;color:#b9b8bf}
+.ob-copy ul{list-style:none;margin:24px 0 32px;padding:0}.ob-copy li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14.5px;font-weight:500}.ob-copy li:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--k);box-shadow:0 0 0 4px color-mix(in srgb,var(--k) 22%,transparent)}
+.ob-btns{display:flex;gap:12px;margin-top:auto}.ob-btns button{border-radius:14px;padding:15px 24px;font-weight:700;font-size:14.5px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff}.ob-btns .ob-go{flex:1;background:var(--k);border-color:var(--k);color:#101014}
+.ob-stage{display:grid;place-items:center;padding:40px 24px;background:radial-gradient(closest-side at 50% 50%,color-mix(in srgb,var(--k) 34%,transparent),transparent);transition:background .5s}
+.ob-orbit{--r:132px;position:relative;width:320px;height:320px}.ob-orbit:before,.ob-orbit:after{content:"";position:absolute;inset:28px;border-radius:50%;border:1px solid rgba(255,255,255,.16)}.ob-orbit:after{inset:70px;border-style:dashed;opacity:.6}
+.ob-dial{position:absolute;inset:0;transform:rotate(var(--turn));transition:transform .8s cubic-bezier(.65,0,.2,1)}
+.ob-dial button{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:#1c1d24;color:#cfced6;z-index:2;transform:rotate(calc(var(--a) - 90deg)) translate(var(--r)) rotate(calc(90deg - var(--a) - var(--turn)));transition:transform .8s cubic-bezier(.65,0,.2,1),background .4s}
+.ob-dial button.on{background:var(--k);border-color:var(--k);color:#101014;box-shadow:0 0 34px -4px var(--k)}.ob-dial svg{width:22px;height:22px}
+.ob-core{position:absolute;inset:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:50%;background:#17181f;border:1px solid rgba(255,255,255,.12)}.ob-core svg{width:44px;height:44px;color:var(--k)}.ob-core b{font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+@media(max-width:760px){.ob{grid-template-columns:minmax(0,1fr)}.ob-stage{order:-1;padding:18px 0 0;height:236px;overflow:hidden}.ob-orbit{transform:scale(.68)}.ob-copy{padding:18px 24px 24px}.ob-copy ul{margin:14px 0 18px}.ob-copy li{padding:8px 0}}
+@media(prefers-reduced-motion:reduce){.ob,.ob-copy{animation:none}.ob-dial,.ob-dial button{transition:none}}
 /* Homepage side menu for visitors: labelled links, so it reads like a website */
 #side{display:none}
 @media(min-width:1100px){
@@ -10725,7 +10724,7 @@ html{scroll-behavior:smooth}
 <script>
 (function(){
   const wrap=document.querySelector(".wrap");if(!wrap)return;
-  const items=[["⌂","Home",".ha"],["▶","See it work","#example"],["▤","Dashboard",".dk.prod"],["✦","Features",".dk.feat"],["①","How it works",".step"],["?","Questions","details"],["$","Pricing",null],["💬","Try the demo",0]];
+  const items=[["⌂","Home",".ha"],["▶","See it work","#example"],["▤","Dashboard",".dk.prod"],["✦","Features",".dk.feat"],["①","How it works",".step"],["?","Questions","details"],["💬","Try the demo",0]];
   const nav=document.createElement("nav");nav.id="side";nav.setAttribute("aria-label","Homepage sections");
   const page=document.querySelector('.page[data-page="home"]');
   const list=items.filter(x=>!x[2]||page.querySelector(x[2]));
@@ -10735,6 +10734,39 @@ html{scroll-behavior:smooth}
   btns.forEach((b,i)=>b.onclick=()=>{const q=list[i][2];if(q===null)return go("pricing");if(q===0)return go("chat");const el=page.querySelector(q);scrollTo({top:el.getBoundingClientRect().top+scrollY-90,behavior:"smooth"})});
   const mark=()=>{let on=0;list.forEach((x,i)=>{if(x[2]){const el=page.querySelector(x[2]);if(el&&el.getBoundingClientRect().top<innerHeight*.4)on=i}});btns.forEach((b,i)=>b.classList.toggle("on",i===on))};
   addEventListener("scroll",mark,{passive:true});mark();
+})();
+</script>
+<style>
+/* calm background in place of the mountain art */
+body{background:#e9e6e1!important}html[data-theme="dark"] body{background:#07080b!important}
+body::before{background:radial-gradient(48vmax 38vmax at 8% 4%,rgba(243,112,30,.16),transparent 65%),radial-gradient(52vmax 42vmax at 96% 22%,rgba(20,163,143,.13),transparent 65%),radial-gradient(rgba(127,127,127,.22) 1px,transparent 1.4px) 0 0/24px 24px!important;inset:0!important;height:auto!important;opacity:1!important}
+html::before{background:none!important}
+/* no floating payment bar: confirming lives on the Account page */
+#confirmBar{display:none!important}
+.due{position:relative}.due:after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#f3701e}
+/* visitors don't get Pricing in the tabs; members never need it once subscribed */
+html:not(.member) :is(.tabs,.tabbar,.rail,footer) [data-go="pricing"],html:not(.member) .ha [data-go="pricing"],html.paid :is(footer,.ha) [data-go="pricing"],html.paid .seeit{display:none!important}
+.feat-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px 18px;margin:0;padding:0;list-style:none}
+.feat-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tag{flex:none;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;border:1px solid var(--line);opacity:.75}
+.tag.on{background:#15803d;border-color:#15803d;color:#fff;opacity:1}.tag.up{border-color:#f3701e;color:#c2560f;opacity:1}
+</style>
+<script>
+(function(){
+  const box=$("acct");if(!box)return;
+  // Every feature on the Account page, marked by what this plan really includes today.
+  let mailOn=false;if(CODE)api("/api/billing").then(d=>{mailOn=!!(d&&d.mail);const old=box.querySelector(".feat-list");if(old){old.parentNode.remove();add()}}).catch(()=>{});
+  function add(){
+    const grid=box.querySelector(".az"),pill=box.querySelector(".apill");if(!grid||!pill||box.querySelector(".feat-list"))return;
+    const name=pill.textContent.split("·")[0].trim().toLowerCase(),lvl=PLANS.findIndex(p=>p.name.toLowerCase()===name),live=/trial|active|past|canceled|tester/i.test(pill.textContent);
+    const rows=FEATS.map(f=>{const st=f[2]?[2,"Not built yet",""]:/^email/i.test(f[0])&&!mailOn?[1,"Needs email setup","up"]:live&&lvl>=f[1]?[0,"Active","on"]:[1,lvl<f[1]?PLANS[f[1]].name+" plan":"Inactive","up"];return {n:f[0],st}}).sort((a,b)=>a.st[0]-b.st[0]);
+    const c=document.createElement("div");c.className="ac s6";
+    c.innerHTML="<h3>Features · "+rows.filter(r=>!r.st[0]).length+' active</h3><ul class="feat-list">'+rows.map(r=>"<li><span>"+esc(r.n)+'</span><span class="tag '+r.st[2]+'">'+esc(r.st[1])+"</span></li>").join("")+"</ul>";
+    grid.appendChild(c);
+  }
+  new MutationObserver(add).observe(box,{childList:true,subtree:true});add();
+  // A small dot on the Account tab in the last 3 days of a trial that hasn't been confirmed.
+  if(CODE)api("/api/billing").then(d=>{if(d&&(d.awaiting||(d.status==="trial"&&!d.confirmed&&d.trialEnd-Date.now()<3*864e5)))document.querySelectorAll(':is(.tabs,.tabbar,.rail) [data-go="pricing"]').forEach(b=>b.classList.add("due"))}).catch(()=>{});
 })();
 </script>
 </body></html>
