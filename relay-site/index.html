@@ -10543,7 +10543,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
       '<div class="st-c half"><h4>Best sellers</h4>'+a.list.slice(0,5).map(x=>'<div class="st-bar"><div><span>'+esc(x[0])+"</span><b>"+f(x[1].v)+'</b></div><i style="width:'+Math.max(3,x[1].v/(top[1].v||1)*100)+'%"></i></div>').join("")+"</div>"+
       '<div class="st-c half"><h4>Suggested next steps</h4><ul>'+tips.map(t=>"<li>"+t+"</li>").join("")+"</ul></div></div>";
   }
-  const run=(t,sample)=>{try{const a=analyse(csv(t));show(a,sample);document.dispatchEvent(new CustomEvent("relay-orders",{detail:{list:a.list,sample}}))}catch(e){toast(e.message)}};
+  const run=(t,sample)=>{try{window.relayLive=window.relayLive&&!sample;const a=analyse(csv(t));show(a,sample);document.dispatchEvent(new CustomEvent("relay-orders",{detail:{list:a.list,sample,text:t}}))}catch(e){toast(e.message)}};
   window.relayRun=run;
   $("stPick").onclick=()=>$("stFile").click();
   $("stFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6)return toast("That file is over 5 MB. Export a shorter date range.");f.text().then(t=>run(t));e.target.value=""};
@@ -10816,6 +10816,7 @@ html.paid :is(.rail,.tabs,.tabbar) [data-go="pricing"]{display:none!important}
   root.appendChild(box);
   // ---- audit
   function audit(text){
+    document.dispatchEvent(new CustomEvent("relay-products",{detail:text}));
     const rows=relayCsv(text),h=(rows[0]||[]).map(x=>x.trim().toLowerCase()),col=(...n)=>{for(const k of n){const i=h.indexOf(k);if(i>=0)return i}return -1};
     const T=col("title","name","product name"),D=col("body (html)","description","short description"),I=col("image src","images","productimageurl","image url"),P=col("variant price","regular price","price"),S=col("variant inventory qty","stock","inventory"),K=col("handle","handleid","id");
     if(T<0)return toast("I couldn’t find a product name column. Use your store’s products export.");
@@ -10837,7 +10838,7 @@ html.paid :is(.rail,.tabs,.tabbar) [data-go="pricing"]{display:none!important}
   $("auFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6)return toast("That file is over 5 MB.");f.text().then(audit);e.target.value=""};
   // ---- star product, from the orders file
   document.addEventListener("relay-orders",e=>{
-    const {list,sample}=e.detail,top=list[0],el=$("stStar");el.hidden=false;
+    const {list,sample}=e.detail;if(!list)return;const top=list[0],el=$("stStar");el.hidden=false;
     el.innerHTML="<h3>⭐ Star product: "+esc(top[0])+"</h3><p>"+(sample?"Example data. ":"")+"Your top seller by value in this file. Suggested shelf order: "+list.slice(0,4).map((x,i)=>(i+1)+". "+esc(x[0])).join(" · ")+". Move them yourself in your store for now.</p><button type=\"button\">Plan a promo for it</button>";
     el.querySelector("button").onclick=()=>{$("prName").value=top[0];$("prOff").focus()};
   });
@@ -10872,7 +10873,7 @@ html.paid :is(.rail,.tabs,.tabbar) [data-go="pricing"]{display:none!important}
     if(!CODE)return;
     try{
       const d=await api("/api/store",{headers:H()});set(!!d.connected);if(!d.connected)return;
-      relayAudit(d.products);if(d.orders)relayRun(d.orders);else $("stOut").innerHTML="";
+      window.relayLive=true;relayAudit(d.products);if(d.orders)relayRun(d.orders);else document.dispatchEvent(new CustomEvent("relay-orders",{detail:{text:""}}));
       note("Connected to Wix. "+(d.note||"Showing up to 100 products and your latest 100 orders."));
     }catch(e){note((e&&e.error)||"Couldn’t reach your store.")}
   }
@@ -10884,9 +10885,72 @@ html.paid :is(.rail,.tabs,.tabbar) [data-go="pricing"]{display:none!important}
     $("wxGo").disabled=false;
   };
   $("wxSync").onclick=()=>{note("Reading your store…");sync()};
-  $("wxOff").onclick=async()=>{try{await api("/api/store",{method:"DELETE",headers:H()});set(false);note("Disconnected.");$("stOut").innerHTML=$("auOut").innerHTML="";$("stStar").hidden=true}catch(e){note("Couldn’t disconnect. Please try again.")}};
+  $("wxOff").onclick=async()=>{try{await api("/api/store",{method:"DELETE",headers:H()});set(false);window.relayLive=false;document.dispatchEvent(new Event("relay-clear"));note("Disconnected.");$("stOut").innerHTML=$("auOut").innerHTML="";$("stStar").hidden=true}catch(e){note("Couldn’t disconnect. Please try again.")}};
   let done=false;const old=show;show=function(n){old(n);if(n==="insights"&&!done){done=true;sync()}};
   if(location.hash==="#insights"){done=true;sync()}
+})();
+</script>
+<style>
+#store #stOut,#store #stStar,#store #auOut{display:none!important}
+#dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-top:16px}#dash:empty{display:none}
+.dc{grid-column:span 3;padding:22px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);overflow-wrap:anywhere;animation:dcin .45s ease-out both}
+@keyframes dcin{from{opacity:0;transform:translateY(12px)}}.dc.w4{grid-column:span 4}.dc.w8{grid-column:span 8}.dc.w12{grid-column:1/-1}
+.dc h4{margin:0 0 14px;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}.dc .n{font-size:clamp(28px,3vw,40px);font-weight:800;line-height:1;letter-spacing:-.02em}.dc small{display:block;margin-top:9px;opacity:.65;font-size:13px}
+.dc .wait{font-size:16px;font-weight:700;line-height:1.4}.up{color:#15803d;font-weight:700}.down{color:#d9483b;font-weight:700}
+.dc.star{color:#17130f;border:0;background:linear-gradient(140deg,#ffb37a,#f3701e)}.dc.star .n{font-size:clamp(24px,3vw,36px);line-height:1.15}.dc.star button{margin-top:16px;border:0;border-radius:99px;padding:11px 18px;background:#17130f;color:#fff;font-weight:700;cursor:pointer}
+.dr{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.dr:first-of-type{border:0}.db{height:7px;border-radius:9px;background:linear-gradient(90deg,#f3701e,#ffb37a);margin:-4px 0 8px}
+.gauge{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#15803d calc(var(--v)*1%),var(--line) 0)}.gauge b{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:var(--surface);font-size:20px}
+@media(max-width:900px){.dc,.dc.w4,.dc.w8{grid-column:span 6}}@media(max-width:600px){.dc,.dc.w4,.dc.w8{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.dc{animation:none}}
+</style>
+<script>
+(function(){
+  const root=$("store");if(!root)return;
+  const dash=document.createElement("div");dash.id="dash";dash.setAttribute("aria-live","polite");root.querySelector(".st-hero").after(dash);
+  let P=null,O=null;
+  const rows=(t,map)=>{if(!t)return [];const r=relayCsv(t),h=(r[0]||[]).map(x=>x.trim().toLowerCase()),at={};for(const k in map)at[k]=map[k].map(n=>h.indexOf(n)).find(i=>i>=0);return r.slice(1).map(x=>{const o={};for(const k in at)o[k]=at[k]===undefined?undefined:x[at[k]];return o})};
+  const num=v=>parseFloat(String(v||"").replace(/[^0-9.\-]/g,""))||0,f=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
+  function products(){
+    if(P===null)return null;const m=new Map();
+    rows(P,{id:["handle","handleid","id"],name:["title","name","product name"],desc:["body (html)","description","short description"],img:["image src","images","productimageurl","image url"],price:["variant price","regular price","price"],stock:["variant inventory qty","stock","inventory"]}).forEach((r,i)=>{
+      const k=r.id||r.name||i,x=m.get(k)||{name:"",desc:"",img:false,price:0,stock:null,has:r};x.name=x.name||(r.name||"").trim();x.desc=x.desc||(r.desc||"").replace(/<[^>]+>/g," ").trim();if((r.img||"").trim())x.img=true;x.price=x.price||num(r.price);if(/\d/.test(r.stock||""))x.stock=(x.stock||0)+num(r.stock);m.set(k,x)});
+    return [...m.values()].filter(x=>x.name);
+  }
+  const lines=()=>rows(O,{id:["name","order number","order id","order"],date:["created at","order date","date created","date"],name:["lineitem name","item name","product name","item","product"],q:["lineitem quantity","quantity","qty"],price:["lineitem price","item cost","price"]}).map((r,i,a)=>({id:r.id||"r"+i,t:Date.parse(r.date)||0,name:(r.name||"").trim(),q:num(r.q),v:num(r.q)*num(r.price)})).filter(l=>l.name&&l.q>0);
+  function draw(){
+    const prods=products(),L=lines(),D=864e5,now=window.relayLive?Date.now():Math.max(0,...L.map(l=>l.t))||Date.now();
+    const cur=L.filter(l=>!l.t||l.t>now-30*D),prev=L.filter(l=>l.t&&l.t<=now-30*D&&l.t>now-60*D);
+    const sum=a=>a.reduce((s,l)=>s+l.v,0),ords=a=>new Set(a.map(l=>l.id)).size,sales=sum(cur),was=sum(prev),n=ords(cur);
+    const card=(cls,t,body)=>'<div class="dc '+cls+'"><h4>'+t+"</h4>"+body+"</div>";
+    const wait='<div class="wait">Waiting for your first sale</div><small>This fills in by itself after an order.</small>',none=t=>'<small>'+t+"</small>";
+    const by=new Map();cur.forEach(l=>{const x=by.get(l.name)||{v:0,q:0};x.v+=l.v;x.q+=l.q;by.set(l.name,x)});const best=[...by].sort((a,b)=>b[1].v-a[1].v);
+    const need="Refresh from Wix or upload your products file.";
+    let h="";
+    h+=card("","Sales · 30 days",L.length?'<div class="n">'+f(sales)+"</div><small>"+(was?'<span class="'+(sales>=was?"up":"down")+'">'+(sales>=was?"▲ ":"▼ ")+Math.abs(Math.round((sales-was)/was*100))+"%</span> on the 30 days before":"No earlier sales to compare")+"</small>":wait);
+    h+=card("","Orders · 30 days",L.length?'<div class="n">'+f(n)+"</div><small>Average order "+(n?f(sales/n):"0")+"</small>":wait);
+    if(prods){
+      const out=prods.filter(x=>x.stock!==null&&x.stock<=0),has=k=>prods.some(x=>x.has[k]!==undefined);
+      const issues=[["No photo",prods.filter(x=>has("img")&&!x.img)],["Weak description",prods.filter(x=>has("desc")&&x.desc.length<80)],["No price",prods.filter(x=>has("price")&&!x.price)]];
+      const bad=new Set(issues.flatMap(i=>i[1]).concat(out)),score=prods.length?Math.round((1-bad.size/prods.length)*100):0;
+      h+=card("","Products",'<div class="n">'+prods.length+"</div><small>"+(prods.length-out.length)+" in stock · "+out.length+" out of stock</small>");
+      h+=card("","Store health",'<div class="gauge" style="--v:'+score+'"><b>'+score+"%</b></div><small>"+bad.size+" product"+(bad.size===1?"":"s")+" to fix</small>");
+      var attention=card("w4","Needs attention",issues.map(i=>'<div class="dr"><span>'+i[0]+(i[1].length?"<small>"+i[1].slice(0,2).map(x=>esc(x.name)).join(", ")+"</small>":"")+"</span><b>"+i[1].length+"</b></div>").join(""));
+    }else{h+=card("","Products",none(need))+card("","Store health",none(need))}
+    h+=card("star w4","⭐ Star product",best.length?'<div class="n">'+esc(best[0][0])+"</div><small>"+f(best[0][1].q)+" sold · "+f(best[0][1].v)+' in sales</small><button type="button" data-promo="'+esc(best[0][0])+'">Plan a promo</button>':wait);
+    h+=card("w8","Best sellers",best.length?best.slice(0,5).map(x=>'<div class="dr"><span>'+esc(x[0])+"</span><b>"+f(x[1].v)+'</b></div><div class="db" style="width:'+Math.max(3,x[1].v/(best[0][1].v||1)*100)+'%"></div>').join(""):wait);
+    const slow=(prods?prods.map(x=>x.name):[...new Set(L.map(l=>l.name))]).filter(x=>!by.has(x));
+    h+=card("w4","Slow movers",!L.length?wait:slow.length?slow.slice(0,5).map(x=>'<div class="dr"><span>'+esc(x)+"</span><b>0 sold</b></div>").join("")+(slow.length>5?none("and "+(slow.length-5)+" more"):""):none("Everything sold in the last 30 days."));
+    h+=attention||card("w4","Needs attention",none(need));
+    let promos=[];try{promos=JSON.parse(localStorage.getItem("relay_promos"))||[]}catch(e){}
+    const today=new Date().toLocaleDateString("en-CA");
+    h+=card("w4","Upcoming promos",promos.length?promos.sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4).map(p=>'<div class="dr"><span>'+esc(p.name)+"<small>"+esc(p.date)+"</small></span><b>"+(p.date<=today?"Due now":p.off+"% off")+"</b></div>").join(""):none("No promos planned yet."));
+    dash.innerHTML=(window.relaySample?card("w12","Example",none("This is sample data, not your store.")):"")+h;
+  }
+  dash.onclick=e=>{const b=e.target.closest("[data-promo]");if(!b)return;$("prName").value=b.dataset.promo;$("prName").scrollIntoView({block:"center",behavior:"smooth"});$("prOff").focus({preventScroll:true})};
+  document.addEventListener("relay-orders",e=>{O=e.detail.text;window.relaySample=!!e.detail.sample;draw()});
+  document.addEventListener("relay-products",e=>{P=e.detail;draw()});
+  document.addEventListener("relay-clear",()=>{P=O=null;dash.innerHTML=""});
+  new MutationObserver(()=>{if(P!==null||O!==null)draw()}).observe($("prList"),{childList:true});
 })();
 </script>
 </body></html>
