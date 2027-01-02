@@ -10507,6 +10507,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
   const box=document.createElement("div");box.id="store";
   box.innerHTML='<div class="st-hero"><h3>Analyse your online store</h3><p>Export your orders as a CSV file from Shopify, Wix or WooCommerce and drop it here. It is read in your browser and never uploaded.</p><div class="st-row"><button type="button" id="stPick">Upload orders CSV</button><button type="button" class="alt" id="stDemo">See an example</button><span>Live store connection: not available yet</span></div><input type="file" id="stFile" accept=".csv,text/csv" hidden></div><div id="stOut" aria-live="polite"></div>';
   page.appendChild(box);
+  window.relayCsv=csv;
   function csv(t){
     const rows=[];let row=[],c="",q=false;t=t.replace(/^\uFEFF/,"");
     const d=(t.split("\n")[0].match(/;/g)||[]).length>(t.split("\n")[0].match(/,/g)||[]).length?";":",";
@@ -10542,7 +10543,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
       '<div class="st-c half"><h4>Best sellers</h4>'+a.list.slice(0,5).map(x=>'<div class="st-bar"><div><span>'+esc(x[0])+"</span><b>"+f(x[1].v)+'</b></div><i style="width:'+Math.max(3,x[1].v/(top[1].v||1)*100)+'%"></i></div>').join("")+"</div>"+
       '<div class="st-c half"><h4>Suggested next steps</h4><ul>'+tips.map(t=>"<li>"+t+"</li>").join("")+"</ul></div></div>";
   }
-  const run=(t,sample)=>{try{show(analyse(csv(t)),sample)}catch(e){toast(e.message)}};
+  const run=(t,sample)=>{try{const a=analyse(csv(t));show(a,sample);document.dispatchEvent(new CustomEvent("relay-orders",{detail:{list:a.list,sample}}))}catch(e){toast(e.message)}};
   $("stPick").onclick=()=>$("stFile").click();
   $("stFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6)return toast("That file is over 5 MB. Export a shorter date range.");f.text().then(t=>run(t));e.target.value=""};
   $("stDemo").onclick=()=>run("Order Number,Order Date,Item Name,Quantity,Item Cost\n1,2026-10-02,Silk scarf,1,18\n2,2026-11-20,Tote bag,2,25\n2,2026-11-20,Silk scarf,1,18\n3,2026-12-01,Tote bag,1,25\n3,2026-12-01,Silk scarf,1,18\n4,2026-12-15,Sun hat,1,22\n5,2026-12-20,Tote bag,3,25",true);
@@ -10795,6 +10796,65 @@ html.paid :is(.rail,.tabs,.tabbar) [data-go="pricing"]{display:none!important}
   const old=show;show=function(n){old(n);rail.classList.toggle("on",n==="pricing"&&!!CODE)};
   rail.classList.toggle("on",location.hash==="#pricing"&&!!CODE);
   if(CODE)api("/api/billing").then(d=>{if(d&&(d.awaiting||(d.status==="trial"&&!d.confirmed&&d.trialEnd-Date.now()<3*864e5)))[rail,$("profileBtn")].forEach(b=>b.classList.add("due"))}).catch(()=>{});
+})();
+</script>
+<style>
+.st-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.st-tools .st-c{padding:26px}.st-tools h3{margin:0 0 6px;font-size:20px}.st-tools p{margin:0 0 16px;opacity:.68;line-height:1.55;font-size:14px}
+.st-tools button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:11px 18px;font:700 13.5px Inter,system-ui,sans-serif;cursor:pointer}.st-tools button.go{background:#f3701e;border-color:#f3701e;color:#17130f}
+.st-tools input{width:100%;min-width:0;box-sizing:border-box;margin:0 0 10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 15px Inter,system-ui,sans-serif}
+.st-issue{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}.st-issue small{display:block;opacity:.6;margin-top:3px}.st-score{font-size:46px;font-weight:800;line-height:1;margin:16px 0}
+.st-star{grid-column:1/-1;border-color:#f3701e!important}
+@media(max-width:760px){.st-tools{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>
+(function(){
+  const root=$("store");if(!root)return;
+  const box=document.createElement("div");box.className="st-tools";
+  box.innerHTML='<div class="st-c st-star" id="stStar" hidden></div><div class="st-c"><h3>Store audit</h3><p>Upload your products CSV. Relay lists what is likely costing you sales.</p><button type="button" class="go" id="auPick">Upload products CSV</button><input type="file" id="auFile" accept=".csv,text/csv" hidden><div id="auOut" aria-live="polite"></div></div><div class="st-c"><h3>Promo planner</h3><p>Plan offers by date and copy the message when it is time. Relay does not publish them to your store yet. Saved in this browser only.</p><input id="prName" placeholder="Product or offer" maxlength="80" aria-label="Product or offer"><input id="prOff" type="number" min="1" max="90" placeholder="Discount %" aria-label="Discount percent"><input id="prDate" type="date" aria-label="Start date"><button type="button" class="go" id="prAdd">Add to plan</button><div id="prList"></div></div>';
+  root.appendChild(box);
+  // ---- audit
+  function audit(text){
+    const rows=relayCsv(text),h=(rows[0]||[]).map(x=>x.trim().toLowerCase()),col=(...n)=>{for(const k of n){const i=h.indexOf(k);if(i>=0)return i}return -1};
+    const T=col("title","name","product name"),D=col("body (html)","description","short description"),I=col("image src","images","productimageurl","image url"),P=col("variant price","regular price","price"),S=col("variant inventory qty","stock","inventory"),K=col("handle","handleid","id");
+    if(T<0)return toast("I couldn’t find a product name column. Use your store’s products export.");
+    const items=new Map();
+    rows.slice(1).forEach((r,n)=>{const key=(K>=0&&r[K])||r[T]||"row"+n;const it=items.get(key)||{name:"",desc:"",img:false,price:null,stock:null};
+      it.name=it.name||(r[T]||"").trim();if(D>=0&&!it.desc)it.desc=(r[D]||"").replace(/<[^>]+>/g," ").trim();if(I>=0&&(r[I]||"").trim())it.img=true;
+      if(P>=0&&r[P]&&it.price===null)it.price=parseFloat(r[P].replace(/[^0-9.]/g,""));if(S>=0&&/\d/.test(r[S]||""))it.stock=(it.stock||0)+parseFloat(r[S]);items.set(key,it)});
+    const all=[...items.values()].filter(x=>x.name);if(!all.length)return toast("No products found in that file.");
+    const checks=[];
+    if(I>=0)checks.push(["No photo","Shoppers rarely buy what they can’t see.",all.filter(x=>!x.img)]);
+    if(D>=0)checks.push(["Weak description","Under 80 characters. Add size, material and use.",all.filter(x=>x.desc.length<80)]);
+    if(P>=0)checks.push(["No price","Set a price before promoting it.",all.filter(x=>!(x.price>0))]);
+    if(S>=0)checks.push(["Out of stock","Restock it or hide it.",all.filter(x=>x.stock!==null&&x.stock<=0)]);
+    const bad=new Set(checks.flatMap(c=>c[2])),score=Math.round((1-bad.size/all.length)*100);
+    $("auOut").innerHTML='<div class="st-score">'+score+'%</div><small>of '+all.length+" products passed these checks</small>"+checks.map(c=>'<div class="st-issue"><div><b>'+c[0]+"</b><small>"+c[1]+(c[2].length?" "+c[2].slice(0,3).map(x=>esc(x.name)).join(", ")+(c[2].length>3?"…":""):"")+"</small></div><b>"+c[2].length+"</b></div>").join("");
+  }
+  $("auPick").onclick=()=>$("auFile").click();
+  $("auFile").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6)return toast("That file is over 5 MB.");f.text().then(audit);e.target.value=""};
+  // ---- star product, from the orders file
+  document.addEventListener("relay-orders",e=>{
+    const {list,sample}=e.detail,top=list[0],el=$("stStar");el.hidden=false;
+    el.innerHTML="<h3>⭐ Star product: "+esc(top[0])+"</h3><p>"+(sample?"Example data. ":"")+"Your top seller by value in this file. Suggested shelf order: "+list.slice(0,4).map((x,i)=>(i+1)+". "+esc(x[0])).join(" · ")+". Move them yourself in your store for now.</p><button type=\"button\">Plan a promo for it</button>";
+    el.querySelector("button").onclick=()=>{$("prName").value=top[0];$("prOff").focus()};
+  });
+  // ---- promo planner
+  const KEY="relay_promos",load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
+  const today=()=>new Date().toLocaleDateString("en-CA");
+  const msg=p=>p.off+"% off "+p.name+" from "+new Date(p.date+"T00:00").toLocaleDateString(undefined,{day:"numeric",month:"long"})+". Order while it lasts!";
+  function draw(){
+    const list=load().sort((a,b)=>a.date.localeCompare(b.date));
+    $("prList").innerHTML=list.map((p,i)=>'<div class="st-issue"><div><b>'+esc(p.name)+" · "+p.off+"% off</b><small>"+esc(p.date)+(p.date<=today()?" · <b>Due now</b>":"")+'</small></div><span style="display:flex;gap:6px"><button type="button" data-c="'+i+'">Copy</button><button type="button" data-x="'+i+'" aria-label="Remove">✕</button></span></div>').join("");
+    const save=l=>{try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){toast("Couldn’t save in this browser.")}draw()};
+    $("prList").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.x){list.splice(+b.dataset.x,1);return save(list)}navigator.clipboard.writeText(msg(list[+b.dataset.c])).then(()=>toast("Message copied."),()=>toast(msg(list[+b.dataset.c])))};
+  }
+  $("prAdd").onclick=()=>{
+    const p={name:$("prName").value.trim(),off:parseInt($("prOff").value,10),date:$("prDate").value};
+    if(!p.name||!(p.off>0&&p.off<91)||!p.date)return toast("Add a product, a discount from 1 to 90 and a date.");
+    const l=load();l.push(p);try{localStorage.setItem(KEY,JSON.stringify(l.slice(-30)))}catch(e){}$("prName").value="";$("prOff").value="";draw();
+  };
+  draw();
 })();
 </script>
 </body></html>
